@@ -2063,6 +2063,10 @@ fieldset.repeating_sr6matrixgeraete,
   display: none;
 }
 
+.sr6-rigging-fahrzeug-probe-row:not(:has(select[name="attr_sr6_rigging_fahrzeug_modus"] option[value="Agent"]:checked)) .sr6-rigging-fahrzeug-agentenstufe-field {
+  display: none;
+}
+
 .sr6-charactersheet-field-input-with-dice--roll-mod.sr6-matrix-core-value > .sr6-number-stepper:first-of-type,
 .sr6-charactersheet-field-input-with-mod.sr6-matrix-core-value > .sr6-number-stepper:first-of-type,
 .sr6-charactersheet-field-input-with-mod.sr6-dual-stepper-value > .sr6-number-stepper:first-of-type {
@@ -2383,6 +2387,29 @@ fieldset.repeating_sr6matrixgeraete,
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.375rem;
+}
+
+.sr6-rigging-fahrzeuge-section:not(:has(.sr6-editable-section-mode:checked)) .sr6-editable-item-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: 0.375rem;
+  align-items: end;
+}
+
+.sr6-rigging-fahrzeuge-section:not(:has(.sr6-editable-section-mode:checked)) .sr6-rigging-fahrzeug-fields-main,
+.sr6-rigging-fahrzeuge-section:not(:has(.sr6-editable-section-mode:checked)) .sr6-rigging-fahrzeug-probe-row {
+  display: contents;
+}
+
+.sr6-rigging-fahrzeuge-section:not(:has(.sr6-editable-section-mode:checked)) .sr6-rigging-fahrzeug-fields-main > .sr6-charactersheet-field:not(.sr6-rigging-fahrzeug-name-field),
+.sr6-rigging-fahrzeuge-section:not(:has(.sr6-editable-section-mode:checked)) .sr6-rigging-fahrzeug-fields-secondary,
+.sr6-rigging-fahrzeuge-section:not(:has(.sr6-editable-section-mode:checked)) .sr6-rigging-fahrzeug-autosoft-row,
+.sr6-rigging-fahrzeuge-section:not(:has(.sr6-editable-section-mode:checked)) .sr6-repeater-notes-mod-row {
+  display: none;
+}
+
+.sr6-rigging-fahrzeuge-section:not(:has(.sr6-editable-section-mode:checked)) .sr6-rigging-fahrzeug-waffe-block {
+  grid-column: 1 / -1;
 }
 
 .sr6-rigging-fahrzeug-waffe-block {

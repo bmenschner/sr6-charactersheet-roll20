@@ -100,13 +100,19 @@ function getRiggingVehicleProbeValue(probeKey, mode, data) {
   }
 
   if (modeKey === "autonomous") {
-    if (probeKey === "weapon_attack" || probeKey === "ramming_attack") {
+    if (probeKey === "weapon_attack") {
       return {
         value: data.zielerfassung + data.sensor,
         formula: "Zielerfassung + Sensor",
       };
     }
-    if (probeKey === "defense" || probeKey === "handling") {
+    if (probeKey === "handling" || probeKey === "ramming_attack") {
+      return {
+        value: data.manoevrieren + data.pilot,
+        formula: "Manövrieren + Pilot",
+      };
+    }
+    if (probeKey === "defense") {
       return {
         value: data.ausweichen + data.pilot,
         formula: "Ausweichen + Pilot",

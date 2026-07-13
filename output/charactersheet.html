@@ -6690,7 +6690,7 @@
         <div class="sr6-foundry-item">
           <div class="sr6-editable-item-fields">
             <div class="sr6-foundry-item-head sr6-rigging-fahrzeug-fields-main sr6-charactersheet-row sr6-charactersheet-row-5">
-              <div class="sr6-charactersheet-field">
+              <div class="sr6-charactersheet-field sr6-rigging-fahrzeug-name-field">
                 <span data-i18n="field.name">Name</span>
                 <input type="text" name="attr_sr6_rigging_fahrzeug_name" />
               </div>
@@ -6834,7 +6834,7 @@
                   <option value="Agent" data-i18n="field.fahrzeug_modus_agent">Agent</option>
                 </select>
               </div>
-              <div class="sr6-charactersheet-field">
+              <div class="sr6-charactersheet-field sr6-rigging-fahrzeug-agentenstufe-field">
                 <span data-i18n="field.agentenstufe">Agentenstufe</span>
                 <div class="sr6-number-stepper"><button type="action" class="sr6-number-stepper-button sr6-number-stepper-button--minus" name="act_sr6_number_step" value="sr6_rigging_fahrzeug_agentenstufe::-1" aria-label="Verringern">-</button><input type="number" name="attr_sr6_rigging_fahrzeug_agentenstufe" min="0" max="6" /><button type="action" class="sr6-number-stepper-button sr6-number-stepper-button--plus" name="act_sr6_number_step" value="sr6_rigging_fahrzeug_agentenstufe::1" aria-label="Erhoehen">+</button></div>
               </div>
@@ -16488,13 +16488,19 @@ function getRiggingVehicleProbeValue(probeKey, mode, data) {
   }
 
   if (modeKey === "autonomous") {
-    if (probeKey === "weapon_attack" || probeKey === "ramming_attack") {
+    if (probeKey === "weapon_attack") {
       return {
         value: data.zielerfassung + data.sensor,
         formula: "Zielerfassung + Sensor",
       };
     }
-    if (probeKey === "defense" || probeKey === "handling") {
+    if (probeKey === "handling" || probeKey === "ramming_attack") {
+      return {
+        value: data.manoevrieren + data.pilot,
+        formula: "Manövrieren + Pilot",
+      };
+    }
+    if (probeKey === "defense") {
       return {
         value: data.ausweichen + data.pilot,
         formula: "Ausweichen + Pilot",
