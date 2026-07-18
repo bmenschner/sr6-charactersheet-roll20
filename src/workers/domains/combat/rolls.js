@@ -1,4 +1,4 @@
-// BEGIN MODULE: workers/rolls/definitions/combat.js
+// BEGIN MODULE: workers/domains/combat/rolls
 // Roll-Definitionen fuer Kampf: Kernwerte, Waffenangriffe, Verteidigung, Schadenswiderstand und Kampfvergleichswerte.
 function createCombatCoreAttackValueSourceByRange(prefix) {
   return {
@@ -264,4 +264,4 @@ const SR6_ROLL_DEFINITIONS_COMBAT = [
     titleFallback: "Kampf",
   },
 ];
-// END MODULE: workers/rolls/definitions/combat.js
+// END MODULE: workers/domains/combat/rolls

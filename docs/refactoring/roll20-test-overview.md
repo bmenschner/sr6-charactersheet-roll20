@@ -33,6 +33,20 @@ Statusmarkierungen:
 - [ ] Fahrzeugprobe `Schadenswiderstand` bei Zustandsmodifikator `-2`: Pool bleibt unverändert.
 - [ ] Popup-Modifikator, Edge-Poolbonus und `x2`: alle Additionen erfolgen vor dem Multiplikator.
 
+## Epic 3: Kampf
+
+- [ ] Primäre Fernkampfwaffe direkt und über Kampf-Kernwert bei gleicher Reichweite würfeln: Pool, Angriffswert, Schaden, Munition und Modus stimmen überein.
+- [ ] Primäre Nahkampfwaffe direkt und über Kampf-Kernwert würfeln: Pool und Angriffswert stimmen überein.
+- [ ] Fernkampf EM/HM/SM Eng/SM Breit/AM: Angriffswert-, Schadens- und Schussmodifikatoren entsprechen der Info-Ausgabe.
+- [ ] Projektilwaffe verwendet Geschicklichkeit + Athletik und passende Spezialisierung/Expertise genau einmal.
+- [ ] Nahkampf mit Geschicklichkeit und Stärke jeweils prüfen; Angriffswert folgt dem Waffentyp.
+- [ ] Waffenloser Kampf: Angriffswert und Schadenstyp prüfen.
+- [ ] Verteidigung Physisch: Pool = Reaktion + Intuition.
+- [ ] Schadenswiderstand Physisch: Pool = Konstitution und ignoriert Verletzungsmalus.
+- [ ] Zwei normale Panzerungen: nur eine als Primär wählen; nicht kumulativ addieren.
+- [ ] Helm, Schild oder ausdrücklich kumulative Zusatzpanzerung: Verteidigungswert erhöht sich und Info nennt jede Quelle.
+- [ ] Debug `Ja`: Kampfgruppen sind vollständig, ohne doppelte Spezialisierungs- oder Angriffswertkomponenten.
+
 ## Noch folgende Epics
 
-Die Testfälle für Kampf, Magie, Matrix, Rigging, Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.
+Die Testfälle für Magie, Matrix, Rigging, Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.

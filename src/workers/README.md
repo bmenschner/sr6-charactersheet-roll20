@@ -15,6 +15,8 @@ Die Worker sind jetzt entlang der Zielarchitektur aufgeteilt:
   - `attributes/rolls.js`
   - `skills/calculation.js`
   - `skills/rolls.js`
+  - `combat/calculation.js`
+  - `combat/rolls.js`
 - `src/workers/rolls/`
   - `definition-resolver.js` (Roll-Definitionsauswahl, Titellogik, Feldreihenfolge und Popup-State-Helfer)
   - `context.js` (Template/Attribut-Kontext aufbauen)
@@ -26,7 +28,6 @@ Die Worker sind jetzt entlang der Zielarchitektur aufgeteilt:
   - `index.js` (Roll-Event-Registrierung)
 - `src/workers/compute/`
   - `header-monitor.js`
-  - `combat.js`
   - `magic.js`
   - `matrix.js`
   - `rigging.js`

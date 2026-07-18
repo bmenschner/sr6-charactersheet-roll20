@@ -2039,7 +2039,7 @@ const SR6_ROLL_DEFINITIONS_RIGGING = [
 ];
 // END MODULE: workers/rolls/definitions/rigging-rolls.js
 
-// BEGIN MODULE: workers/rolls/definitions/combat.js
+// BEGIN MODULE: workers/domains/combat/rolls
 // Roll-Definitionen fuer Kampf: Kernwerte, Waffenangriffe, Verteidigung, Schadenswiderstand und Kampfvergleichswerte.
 function createCombatCoreAttackValueSourceByRange(prefix) {
   return {
@@ -2305,7 +2305,7 @@ const SR6_ROLL_DEFINITIONS_COMBAT = [
     titleFallback: "Kampf",
   },
 ];
-// END MODULE: workers/rolls/definitions/combat.js
+// END MODULE: workers/domains/combat/rolls
 
 // BEGIN MODULE: workers/rolls/definitions/fallback.js
 // Letztes Sicherheitsnetz fuer Rollbuttons, die noch keinem expliziten Probenmodell zugeordnet sind.
@@ -5446,7 +5446,7 @@ function appendCombatDefenseValueDetailRows(rows, definition, lookupAttr) {
   appendRowIfMissing(rows, "Verteidigungswert Konstitution Modifikator", `${constitutionModifier}`);
   appendRowIfMissing(rows, "Verteidigungswert Konstitution Gesamtwert", `${constitutionTotal}`);
   appendRowIfMissing(rows, "Verteidigungswert Primäre Panzerung", `${primaryArmor}`);
-  appendRowIfMissing(rows, "Verteidigungswert Sekundäre Panzerung", `${secondaryArmor}`);
+  appendRowIfMissing(rows, "Verteidigungswert Zusatzpanzerung", `${secondaryArmor}`);
   appendRowIfMissing(rows, "Verteidigungswert Helm", `${helmet}`);
   appendRowIfMissing(rows, "Verteidigungswert Schild", `${shield}`);
   appendRowIfMissing(rows, "Verteidigungswert Modifikator", `${defenseValueModifier}`);
@@ -5972,60 +5972,8 @@ function resolvePopupDerivedSourceAttr(result, resolvedFields) {
   return result.sourceAttr || "";
 }
 
-function normalizeFireMode(mode) {
-  const normalizedMode = `${mode || ""}`.trim().toLowerCase();
-  if (normalizedMode === "hm") return "HM";
-  if (normalizedMode === "sm - eng" || normalizedMode === "sm eng" || normalizedMode === "sm-eng") return "SM - Eng";
-  if (normalizedMode === "sm - breit" || normalizedMode === "sm breit" || normalizedMode === "sm-breit") return "SM - Breit";
-  if (normalizedMode === "am") return "AM";
-  return "EM";
-}
-
-function getFireModeModifier(mode) {
-  const normalizedMode = normalizeFireMode(mode);
-  const modifiers = {
-    EM: {
-      label: "EM",
-      attackValueMod: 0,
-      damageMod: 0,
-      shots: 1,
-      note: "",
-    },
-    HM: {
-      label: "HM",
-      attackValueMod: -2,
-      damageMod: 1,
-      shots: 2,
-      note: "",
-    },
-    "SM - Eng": {
-      label: "SM - Eng",
-      attackValueMod: -4,
-      damageMod: 2,
-      shots: 4,
-      note: "",
-    },
-    "SM - Breit": {
-      label: "SM - Breit",
-      attackValueMod: -2,
-      damageMod: 1,
-      shots: 4,
-      note: "Breite Salve: Pool auf zwei Ziele aufteilen; je Ziel wie Halbautomatischer Modus.",
-    },
-    AM: {
-      label: "AM",
-      attackValueMod: -6,
-      damageMod: 0,
-      shots: 10,
-      note: "Vollautomatik: ein Angriffswurf gegen alle gueltigen Ziele im 1-m-Radius.",
-    },
-  };
-
-  return modifiers[normalizedMode] || modifiers.EM;
-}
-
 function shouldApplyFireMode(definition, resolvedFields) {
-  if (!definition || definition.id !== "ranged_weapon") {
+  if (!isCombatRangedWeaponDefinition(definition)) {
     return false;
   }
 
@@ -6048,10 +5996,6 @@ function appendRollOnlyPoolModifierRow(rows, modifier) {
   rows.push({ label: "Wert-Modifikator", value: formatSignedModifier(rollOnlyModifier) });
 }
 
-function isMeleeWeaponAttackDefinition(definition) {
-  return !!(definition && (definition.id === "melee_weapon" || definition.id === "combat_melee_weapon"));
-}
-
 function isUnarmedCombatWeaponType(value) {
   return normalizeCombatSpecializationName(value) === normalizeCombatSpecializationName("Waffenloser Kampf");
 }
@@ -6065,7 +6009,7 @@ function isWeaponAttackDefinition(definition) {
 }
 
 function resolveWeaponAttackValueBase(definition, lookupAttr, resolvedFields, result, sourceAttr, rawBaseValue) {
-  if (!result || result.kind !== "attack_value" || !isMeleeWeaponAttackDefinition(definition)) {
+  if (!result || result.kind !== "attack_value" || !isCombatMeleeWeaponDefinition(definition)) {
     return { value: rawBaseValue, rows: [] };
   }
 
@@ -7860,7 +7804,7 @@ function computeHeaderMonitorDerivedFromAttributes(totals, values, updates) {
 }
 // END MODULE: workers/compute/header-monitor
 
-// BEGIN MODULE: workers/compute/combat
+// BEGIN MODULE: workers/domains/combat/calculation
 const SR6_COMBAT_ARMOR_SELECTION_FIELDS = [
   {
     key: "sr6_combat_primaere_panzerung",
@@ -7987,6 +7931,55 @@ function getCombatSpecializationBonus(selectedSpecialization, selectedExpertise,
   }
 
   return 0;
+}
+
+function normalizeFireMode(mode) {
+  const normalizedMode = `${mode || ""}`.trim().toLowerCase();
+  if (normalizedMode === "hm") return "HM";
+  if (normalizedMode === "sm - eng" || normalizedMode === "sm eng" || normalizedMode === "sm-eng") return "SM - Eng";
+  if (normalizedMode === "sm - breit" || normalizedMode === "sm breit" || normalizedMode === "sm-breit") return "SM - Breit";
+  if (normalizedMode === "am") return "AM";
+  return "EM";
+}
+
+function getFireModeModifier(mode) {
+  const modifiers = {
+    EM: { label: "EM", attackValueMod: 0, damageMod: 0, shots: 1, note: "" },
+    HM: { label: "HM", attackValueMod: -2, damageMod: 1, shots: 2, note: "" },
+    "SM - Eng": { label: "SM - Eng", attackValueMod: -4, damageMod: 2, shots: 4, note: "" },
+    "SM - Breit": {
+      label: "SM - Breit",
+      attackValueMod: -2,
+      damageMod: 1,
+      shots: 4,
+      note: "Breite Salve: Pool auf zwei Ziele aufteilen; je Ziel wie Halbautomatischer Modus.",
+    },
+    AM: {
+      label: "AM",
+      attackValueMod: -6,
+      damageMod: 0,
+      shots: 10,
+      note: "Vollautomatik: ein Angriffswurf gegen alle gueltigen Ziele im 1-m-Radius.",
+    },
+  };
+
+  return modifiers[normalizeFireMode(mode)] || modifiers.EM;
+}
+
+function isCombatRangedWeaponDefinition(definition) {
+  return !!(definition && [
+    "ranged_weapon",
+    "combat_ranged_weapon",
+    "combat_ranged_core_attack",
+  ].includes(definition.id));
+}
+
+function isCombatMeleeWeaponDefinition(definition) {
+  return !!(definition && [
+    "melee_weapon",
+    "combat_melee_weapon",
+    "combat_melee_core_attack",
+  ].includes(definition.id));
 }
 
 function getCombatRangedSpecializationMatches(selectedSkill, weaponType) {
@@ -8300,7 +8293,7 @@ function syncCombatArmorSelections(callback, eventInfo) {
     });
   });
 }
-// END MODULE: workers/compute/combat
+// END MODULE: workers/domains/combat/calculation
 
 
 function parseCombatPrimaryWeaponSelectionEvent(eventInfo) {

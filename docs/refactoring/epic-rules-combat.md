@@ -1,5 +1,7 @@
 # Epic: Rules Refactoring Kampf
 
+Status: umgesetzt; Roll20-Sandbox-Prüfung ausstehend.
+
 ## Ziel
 
 Kampf-Kernwerte, Waffenwürfe, Verteidigung, Schadenswiderstand und Panzerung domänenweit gegen Grundregelwerk und verwendete Erweiterungen prüfen.
@@ -11,9 +13,9 @@ Kampf-Kernwerte, Waffenwürfe, Verteidigung, Schadenswiderstand und Panzerung do
 - Angriffswert, Schadenswert, Munition und Feuermodus werden als Rolltemplate-Kontext dargestellt.
 - Verteidigungswert und Schadenswiderstand sind getrennte Größen.
 
-## Bestätigter Fehler
+## Behobener Fehler
 
-`compute/combat.js` addiert primäre Panzerung, frei wählbare sekundäre Panzerung, Helm und Schild. Die UI beschränkt „Sekundäre Panzerung“ nicht auf ausdrücklich kumulative Zusatzpanzerung. Das Grundregelwerk sagt dagegen, dass der Verteidigungswertbonus normaler Panzerung im Regelfall nicht kumulativ ist. Vor einem Fix müssen zulässige Zusatzkategorien definiert werden; vorhandene gespeicherte Rollen dürfen dabei nicht verloren gehen.
+Die frühere UI bezeichnete eine vollständig addierte Panzerungsrolle nur als „Sekundäre Panzerung“. Sie wird jetzt ausdrücklich als kumulative Zusatzpanzerung bezeichnet. Normale Panzerung gehört weiterhin ausschließlich in den Primär-Slot; Helm und Schild besitzen eigene kumulative Rollen. Die persistenten Feldnamen und bestehende Auswahlen bleiben erhalten.
 
 ## Prüfungen
 
@@ -28,7 +30,7 @@ Kampf-Kernwerte, Waffenwürfe, Verteidigung, Schadenswiderstand und Panzerung do
 ## Architekturarbeit
 
 - ausgewählte Waffe als eindeutige Quelle für Kernwert- und Direktwurf
-- fachliche Kampfberechnung aus `compute/combat.js` auch für die Berechnungsspur verwenden
+- fachliche Kampfberechnung aus `domains/combat/calculation.js` auch für die Berechnungsspur verwenden
 - keine labelbasierte Rekonstruktion von Schaden und Angriffswert in `display.js`
 
 ## Akzeptanz
@@ -37,3 +39,15 @@ Kampf-Kernwerte, Waffenwürfe, Verteidigung, Schadenswiderstand und Panzerung do
 - Schaden und Angriffswert sind mit benannten Komponenten testbar
 - Schadenswiderstand folgt der globalen Ausnahme für Verletzungsmali
 - Rolltemplate enthält nur tatsächlich verwendete Waffenwerte
+
+## Umsetzung
+
+- Kampfberechnung und Roll-Definitionen liegen unter `src/workers/domains/combat/`.
+- Kernwert- und Direktwurf verwenden dieselbe Erkennung für Fernkampf-Feuermodi und Nahkampf-Angriffswerte.
+- Feuermodi EM, HM, SM Eng, SM Breit und AM sind als reine, getestete Calculation-Regel verfügbar.
+- Der persistente Sekundär-Slot bleibt kompatibel, wird aber als `Zusatzpanzerung (kumulativ)` ausgewiesen. Dadurch ist klar, dass normale Panzerung nicht gestapelt werden darf.
+- Schadenswiderstand verwendet die in Epic 2 eingeführte Ausnahme vom Verletzungsmalus.
+
+## Offene Regelgrenze
+
+Der endgültige Waffenschaden benötigt Nettoerfolge aus Angriffs- und Verteidigungsprobe. Das Sheet zeigt derzeit weiterhin den bestehenden vorläufigen Wert aus eigenen Erfolgen, weil beide Würfe in getrennten Roll20-Chataktionen stattfinden. Eine regelkonforme Zusammenführung benötigt einen eigenen Ablauf und wird nicht still in diesem Struktur-Epic umgedeutet.

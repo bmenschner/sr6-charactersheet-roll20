@@ -166,7 +166,7 @@
   "field.primaere_nahkampfwaffe": "Primäre Nahkampfwaffe",
   "field.primaere_panzerung": "Primär",
   "field.verteidigungswert": "Verteidigungswert",
-  "field.sekundaere_panzerung": "Sekundär",
+  "field.sekundaere_panzerung": "Zusatzpanzerung (kumulativ)",
   "field.helm": "Helm",
   "field.schild": "Schild",
   "field.fertigkeit": "Fertigkeit",
