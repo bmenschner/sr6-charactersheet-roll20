@@ -49,7 +49,7 @@ Primäre Pfade:
 
 - persistente Berechnungen: `src/workers/compute/*.js`
 - Rollkontext und Definitionen: `src/workers/rolls/definitions/*.js`
-- temporäre Wurfmodifikatoren und Würfelmechanik: `src/workers/rolls/context.js`, `probe.js`, `compute.js`
+- temporäre Wurfmodifikatoren und Würfelmechanik: `src/workers/rolls/context.js`, `probe.js`, `dice.js`
 
 Eine Formel darf nicht unabhängig in HTML, Compute und Display gepflegt werden. Das zuständige Compute-/Definitionsmodul ist die fachliche Quelle.
 
@@ -77,7 +77,7 @@ HTML act_probe
   -> definition-resolver.js wählt eine Roll-Definition
   -> context.js lädt benötigte Attribute
   -> probe.js erzeugt Rollkontext und Berechnungsspur
-  -> rolls/compute.js würfelt Pool, Edge und Schicksalswürfel
+  -> rolls/dice.js würfelt Pool, Edge und Schicksalswürfel
   -> display.js baut das neutrale View-Modell
   -> sheet-sr6probe rendert die Chat-Ausgabe
 ```

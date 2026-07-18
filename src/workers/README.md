@@ -31,7 +31,7 @@ Die Worker sind jetzt entlang der Zielarchitektur aufgeteilt:
   - `definition-resolver.js` (Roll-Definitionsauswahl, Titellogik, Feldreihenfolge und Popup-State-Helfer)
   - `context.js` (Template/Attribut-Kontext aufbauen)
   - `display.js` (Probe-Zeilen, Titel, Chat-Template)
-  - `compute.js` (Pool-, Erfolg- und Patzer-Berechnung)
+  - `dice.js` (Pool-, Erfolg- und Patzer-Berechnung)
   - `probe.js` (eigentliche Probe aus Kontext ausführen)
   - `popup.js` (eigenes Popup + Roll20-Fallback)
   - `edge.js` (Edge-Token-Rolls)
@@ -65,7 +65,7 @@ Die Roll-Pipeline behandelt diese Felder bewusst erst im Rollpfad:
 
 1. `rolls/context.js` laedt den berechneten Pool und den optionalen Roll-only-Modifikator.
 2. `rolls/probe.js` addiert den Roll-only-Modifikator auf den Wurfpool.
-3. `rolls/compute.js` berechnet Pool, Erfolge und Patzer aus dem modifizierten Rollpool.
+3. `rolls/dice.js` berechnet Pool, Erfolge und Patzer aus dem modifizierten Rollpool.
 4. `rolls/display.js` gibt die Template-Werte aus und zeigt `Wert-Modifikator` nur bei einem Wert ungleich `0`.
 
 Reihenfolge der wirksamen Modifikatoren im Wurf:

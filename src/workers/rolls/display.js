@@ -824,6 +824,14 @@ function getCalcDetailSourceGroupTitle(groupKey) {
   return "";
 }
 
+function getCanonicalCalcDetailGroupKey(groupKey) {
+  if (groupKey && groupKey.indexOf("component:") === 0) return "formula";
+  if (groupKey === "attack_value") return "combat_attack_value";
+  if (groupKey === "damage") return "combat_damage";
+  if (groupKey === "defense_context") return "combat_defense";
+  return groupKey || "general";
+}
+
 function buildComputationFateDetailEntries(computation) {
   if (
     !computation ||
@@ -880,19 +888,20 @@ function appendSourceDetailGroup(groups, group) {
   if (!group || group.entries.length === 0) return;
   const title = getCalcDetailSourceGroupTitle(group.key);
   const details = group.entries.join(", ");
-  const existingGroup = groups.find((sourceGroup) => sourceGroup.title === title);
+  const existingGroup = groups.find((sourceGroup) => sourceGroup.key === group.key);
   if (existingGroup) {
     existingGroup.details = `${existingGroup.details}, ${details}`;
     return;
   }
-  groups.push({ title, details });
+  groups.push({ key: group.key, title, details });
 }
 
 function buildCalcDetailGroups(rows, subjectFieldLabel, payload) {
   const debugDetails = [];
   const sourceGroups = [];
   let currentSourceGroup = null;
-  const seen = new Set();
+  const debugSeen = new Set();
+  const sourceSeen = new Set();
   const debugRows = buildComputationDebugRows(payload && payload.computation, rows);
 
   function appendCalcDetail(row, target) {
@@ -900,8 +909,8 @@ function buildCalcDetailGroups(rows, subjectFieldLabel, payload) {
     const label = row.label;
     const value = `${row.value || ""}`.trim();
     const entry = `${label}: ${value}`;
-    if (seen.has(entry)) return;
-    seen.add(entry);
+    if (debugSeen.has(entry)) return;
+    debugSeen.add(entry);
     target.push(entry);
   }
 
@@ -909,11 +918,16 @@ function buildCalcDetailGroups(rows, subjectFieldLabel, payload) {
     if (!shouldIncludeCalcDetailRow(row, subjectFieldLabel)) return;
     if (shouldSuppressSourceDetailRow(row)) return;
     const label = row.label;
-    const groupKey = row.groupKey || getCalcDetailSourceGroupKey(label, subjectFieldLabel, payload);
+    const groupKey = getCanonicalCalcDetailGroupKey(
+      row.groupKey || getCalcDetailSourceGroupKey(label, subjectFieldLabel, payload)
+    );
     const entry = buildSourceDetailEntry(row, rows, groupKey);
-    const sourceSeenKey = `${groupKey}::${entry}`;
-    if (seen.has(sourceSeenKey)) return;
-    seen.add(sourceSeenKey);
+    const sourceIdentity = row.componentId
+      ? `component:${row.componentId}`
+      : `entry:${entry}`;
+    const sourceSeenKey = `${groupKey}::${sourceIdentity}`;
+    if (sourceSeen.has(sourceSeenKey)) return;
+    sourceSeen.add(sourceSeenKey);
 
     if (!currentSourceGroup || currentSourceGroup.key !== groupKey) {
       appendSourceDetailGroup(sourceGroups, currentSourceGroup);

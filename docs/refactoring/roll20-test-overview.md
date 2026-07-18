@@ -105,6 +105,19 @@ Statusmarkierungen:
 - [ ] SIN und Lebensstil erscheinen nur im Biographie-Tab; Repeating-Controls funktionieren dort weiterhin.
 - [ ] Notiz-Info erscheint nur bei Einträgen mit dem gemeinsamen Notizfeld und zeigt dessen tatsächlichen Inhalt.
 
-## Noch folgende Epics
+## Epic 8: Rolltemplate und Roll-Popup
 
-Die Testfälle für Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.
+- [ ] Attribut- und Fertigkeitswurf: Pool-Info und Debug zeigen dieselben Berechnungsgruppen ohne fehlende oder doppelte Komponenten.
+- [ ] Matrix Verteidigung: Pool-Info zeigt Firewall; Verteidigungswert-Info zeigt Datenverarbeitung und Firewall ebenfalls vollständig.
+- [ ] Zwei fachlich gleiche Formelkomponenten erscheinen unter einer gemeinsamen Überschrift `Formelberechnung`.
+- [ ] Debug `Nein`: vollständige Informationen liegen in den vorgesehenen Infofenstern; kein Debugblock wird angehängt.
+- [ ] Debug `Ja`: dieselben Gruppen erscheinen zusätzlich unter dem Template.
+- [ ] Lange Pool- und Kontextinformationen bleiben im Roll20-Chat lesbar und werden nicht am Viewport abgeschnitten.
+- [ ] Würfelanzeige: `1` rot, `5/6` grün, Schicksalswürfel am Ende blau, explodierte Würfel rot umrandet.
+- [ ] Explodierter Schicksalswürfel: Ausgangswürfel und Folgewurf stehen am Ende in richtiger Reihenfolge; nur der Ausgangswürfel ist Schicksalswürfel.
+- [ ] Pool über 20 Würfel: maximal 20 Chips werden dargestellt, ohne das Template-Layout zu beschädigen.
+- [ ] Edge-Button öffnet weiterhin den Edge-nach-dem-Wurf-Dialog und verwendet den richtigen Charakter.
+
+## Noch folgendes Epic
+
+Die Testfälle für UI und i18n werden mit dem letzten Epic ergänzt.

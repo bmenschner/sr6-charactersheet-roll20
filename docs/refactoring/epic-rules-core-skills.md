@@ -8,7 +8,7 @@ Attribute, Fertigkeiten, Zustandsmodifikatoren und allgemeine Poolregeln vollst�
 
 ## Bestätigter Fehler
 
-Der globale `sr6_monitor_pool_mod` wird in `src/workers/rolls/compute.js` aktuell jedem Pool zugeschlagen. Laut `Shadowrun 6D - Grundregelwerk 2024`, Abschnitt Zustandsmonitore, gilt der Verletzungsmalus für alle Proben **außer Schadenswiderstandsproben**.
+Der globale `sr6_monitor_pool_mod` wird in `src/workers/rolls/dice.js` verarbeitet. Laut `Shadowrun 6D - Grundregelwerk 2024`, Abschnitt Zustandsmonitore, gilt der Verletzungsmalus für alle Proben **außer Schadenswiderstandsproben**.
 
 Betroffen sind voraussichtlich körperliche, astrale, Matrix-, Biofeedback- und Fahrzeug-Schadenswiderstandswürfe. Die Ausnahme gehört in die gemeinsame Rollberechnung anhand einer fachlichen Roll-Klassifikation, nicht als Einzelpatch in jedem Tab.
 

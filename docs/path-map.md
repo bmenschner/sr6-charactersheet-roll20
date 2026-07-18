@@ -87,7 +87,7 @@ Zentrale Worker-Dateien:
 | Attribute laden | `src/workers/rolls/context.js` |
 | Popup öffnen/verarbeiten | `src/workers/rolls/popup.js` |
 | fachlichen Rollkontext bauen | `src/workers/rolls/probe.js` |
-| Würfel/Edge berechnen | `src/workers/rolls/compute.js`, `edge.js` |
+| Würfel/Edge berechnen | `src/workers/rolls/dice.js`, `edge.js` |
 | View-Modell/Templatefelder | `src/workers/rolls/display.js` |
 | Actions registrieren | `src/workers/rolls/index.js` |
 | Number-Stepper | `src/workers/rolls/number-stepper.js` |

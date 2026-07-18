@@ -9,7 +9,7 @@ module.exports = function runCoreSkillsTests() {
     "src/workers/core/helpers.js",
     "src/workers/framework/calculation.js",
     "src/workers/domains/skills/calculation.js",
-    "src/workers/rolls/compute.js",
+    "src/workers/rolls/dice.js",
   ];
   const source = sourceFiles.map((file) => fs.readFileSync(path.join(rootDir, file), "utf8")).join("\n");
   const context = { console: console, SR6_SKILLS: ["elektronik"] };

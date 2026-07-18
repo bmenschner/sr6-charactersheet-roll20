@@ -1,4 +1,4 @@
-// BEGIN MODULE: workers/rolls/compute
+// BEGIN MODULE: workers/rolls/dice
 // Berechnet reine Wuerfelergebnisse: normale W6, explodierende Sechsen, Schicksalswuerfel, Patzer und Erfolgszahlen. Diese Datei kennt keine UI und keine Roll20-Templates.
 function rollD6() {
   return Math.floor(Math.random() * 6) + 1;
@@ -184,4 +184,4 @@ function buildFixedPoolComputation(poolValue) {
     isCriticalGlitch: glitchState.isCriticalGlitch,
   };
 }
-// END MODULE: workers/rolls/compute
+// END MODULE: workers/rolls/dice
