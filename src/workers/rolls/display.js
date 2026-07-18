@@ -909,7 +909,7 @@ function buildCalcDetailGroups(rows, subjectFieldLabel, payload) {
     if (!shouldIncludeCalcDetailRow(row, subjectFieldLabel)) return;
     if (shouldSuppressSourceDetailRow(row)) return;
     const label = row.label;
-    const groupKey = getCalcDetailSourceGroupKey(label, subjectFieldLabel, payload);
+    const groupKey = row.groupKey || getCalcDetailSourceGroupKey(label, subjectFieldLabel, payload);
     const entry = buildSourceDetailEntry(row, rows, groupKey);
     const sourceSeenKey = `${groupKey}::${entry}`;
     if (seen.has(sourceSeenKey)) return;

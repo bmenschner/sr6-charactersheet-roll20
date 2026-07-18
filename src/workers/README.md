@@ -7,6 +7,12 @@ Die Worker sind jetzt entlang der Zielarchitektur aufgeteilt:
   - `helpers.js`
   - `guards.js`
   - `register.js` (Event-Registrierung + Recompute-Orchestrierung)
+- `src/workers/framework/`
+  - `calculation.js` (neutraler Calculation-Vertrag)
+  - `calculation-trace.js` (typisierte Berechnungsspur)
+- `src/workers/domains/`
+  - `attributes/calculation.js`
+  - `attributes/rolls.js`
 - `src/workers/rolls/`
   - `definition-resolver.js` (Roll-Definitionsauswahl, Titellogik, Feldreihenfolge und Popup-State-Helfer)
   - `context.js` (Template/Attribut-Kontext aufbauen)
@@ -17,7 +23,6 @@ Die Worker sind jetzt entlang der Zielarchitektur aufgeteilt:
   - `edge.js` (Edge-Token-Rolls)
   - `index.js` (Roll-Event-Registrierung)
 - `src/workers/compute/`
-  - `attributes.js`
   - `skills.js`
   - `header-monitor.js`
   - `combat.js`
@@ -33,10 +38,11 @@ Eingebunden wird alles über:
 
 Include-Reihenfolge ist wichtig:
 1. core (constants/helpers/guards)
-2. rolls (definitions/*, definition-resolver, context/display/compute/probe/popup/edge/index)
-3. compute (attributes/skills/header-monitor/combat/magic/matrix/rigging)
-4. ui (defaults/monitor-cascade)
-5. core/register
+2. framework (Calculation-Vertrag und Trace)
+3. rolls (definitions/*, domain rolls, definition-resolver, context/display/compute/probe/popup/edge/index)
+4. compute/domains (attributes/skills/header-monitor/combat/magic/matrix/rigging)
+5. ui (defaults/monitor-cascade)
+6. core/register
 
 ## Roll-only-Modifikatoren
 

@@ -286,6 +286,7 @@ Domänengrenzen nicht unbeabsichtigt vermischen, insbesondere:
 Nach Source-Änderungen grundsätzlich ausführen:
 
 ```bash
+npm test
 npm run build
 ```
 

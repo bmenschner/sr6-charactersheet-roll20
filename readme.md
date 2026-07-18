@@ -93,12 +93,13 @@ Verfügbare automatische Prüfungen:
 ```bash
 npm run lint:includes
 npm run lint:css-modules
+npm test
 npm run build
 git diff --check
 node --check output/sheet_workers.js
 ```
 
-Diese Prüfungen validieren Build und Syntax, aber noch nicht die SR6-Formeln. Änderungen an UI, Compute oder Rolls brauchen deshalb zusätzlich einen manuellen Roll20-Sandbox-Test. Der Aufbau kleiner fachlicher Regressionstests ist im Refactoring-Backlog erfasst.
+Diese Prüfungen validieren Build und Syntax. `npm test` deckt zunächst den Framework-Vertrag und die migrierte Attributdomäne ab; weitere Fachformeln werden mit den jeweiligen Epics ergänzt. Änderungen an UI, Compute oder Rolls brauchen zusätzlich einen manuellen Roll20-Sandbox-Test.
 
 ## Refactoring
 

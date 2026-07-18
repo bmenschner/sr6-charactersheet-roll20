@@ -1,5 +1,7 @@
 # Epic: Framework-Vertrag und Regressionstests
 
+Status: Referenzimplementierung abgeschlossen; weitere Domänenmigration erfolgt in den Fach-Epics.
+
 ## Ziel
 
 Den bestehenden Ablauf `UI -> Calculation -> Rolltemplate` als wiederverwendbaren Vertrag absichern, ohne eine neue Runtime oder Dependency einzuführen.
@@ -10,6 +12,15 @@ Den bestehenden Ablauf `UI -> Calculation -> Rolltemplate` als wiederverwendbare
 - Compute-Funktionen liefern überwiegend Gesamtwerte; `probe.js` rekonstruiert für die Anzeige viele Komponenten erneut.
 - Roll-Definitionen werden nur strukturell und auf doppelte IDs geprüft.
 - Build und Syntax sind automatisiert, Fachformeln und Rolltemplate-Spuren nicht.
+
+## Umgesetzter Referenzschnitt
+
+- gemeinsamer Calculation-Vertrag unter `src/workers/framework/`
+- typisierte Berechnungsspur mit stabilen Gruppen- und Komponenten-IDs
+- Attributberechnung und Attribut-Roll-Definition unter `src/workers/domains/attributes/`
+- Attribut-Rolltemplate-Gruppierung verwendet `groupKey: attribute` statt ausschließlich sichtbarer Labels
+- kleiner Node-Testlauf über `npm test`, ohne neue Dependency
+- Legacy-Fallback auf gespeicherte Attributgesamtwerte bleibt für bestehende Charaktere erhalten
 
 ## Scope
 

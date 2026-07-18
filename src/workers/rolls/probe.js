@@ -120,10 +120,12 @@ function resolveSkillProbeAttributePoolOverride(definition, popupState, lookupAt
 function resolveRollAttributeTotal(attributeKey, lookupAttr) {
   const base = lookupAttr(`sr6_attr_${attributeKey}_grundwert`);
   const modifier = lookupAttr(`sr6_attr_${attributeKey}_modifikator`);
-  if (`${base}`.trim() !== "" || `${modifier}`.trim() !== "") {
-    return parseNumber(base) + parseNumber(modifier);
-  }
-  return parseNumber(lookupAttr(`sr6_attr_${attributeKey}_gesamtwert`));
+  return calculateAttributeValue(
+    attributeKey,
+    base,
+    modifier,
+    lookupAttr(`sr6_attr_${attributeKey}_gesamtwert`)
+  ).total;
 }
 
 function resolveRollSkillTotal(skillKey, lookupAttr) {
@@ -247,13 +249,24 @@ function appendAttributeDetailRows(rows, lookupAttr, attributeKey, labelPrefix =
   if (!attributeKey) return;
   const base = lookupAttr(`sr6_attr_${attributeKey}_grundwert`);
   const modifier = lookupAttr(`sr6_attr_${attributeKey}_modifikator`);
-  const total = resolveRollAttributeTotal(attributeKey, lookupAttr);
-  const prefix = labelPrefix ? `${labelPrefix} ` : "";
-  const rowOptions = { poolComponent: !!options.poolComponent };
+  const calculation = calculateAttributeValue(
+    attributeKey,
+    base,
+    modifier,
+    lookupAttr(`sr6_attr_${attributeKey}_gesamtwert`)
+  );
 
-  appendRowIfMissing(rows, `${prefix}Basis`, `${parseNumber(base)}`, rowOptions);
-  appendRowIfMissing(rows, `${prefix}Modifikator`, `${parseNumber(modifier)}`, rowOptions);
-  appendRowIfMissing(rows, `${prefix}Gesamtwert`, `${total}`);
+  buildSr6CalculationTraceRows(calculation, {
+    labelPrefix: labelPrefix,
+    groupKey: "attribute",
+  }).forEach((row) => {
+    appendRowIfMissing(rows, row.label, row.value, {
+      poolComponent: !!options.poolComponent && row.poolComponent,
+      groupKey: row.groupKey,
+      componentId: row.componentId,
+      source: row.source,
+    });
+  });
 }
 
 function appendSkillDetailRows(rows, lookupAttr, skillKey, labelPrefix = "Fertigkeitswert", options = {}) {
@@ -1365,12 +1378,18 @@ function appendRowIfMissing(rows, label, value, options = {}) {
     if (options.poolComponent) {
       existingRow.poolComponent = true;
     }
+    if (options.groupKey) existingRow.groupKey = options.groupKey;
+    if (options.componentId) existingRow.componentId = options.componentId;
+    if (options.source) existingRow.source = options.source;
     return;
   }
   rows.push({
     label: label,
     value: normalizedValue,
     poolComponent: !!options.poolComponent,
+    groupKey: options.groupKey || "",
+    componentId: options.componentId || "",
+    source: options.source || "",
   });
 }
 

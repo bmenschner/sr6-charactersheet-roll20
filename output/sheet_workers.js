@@ -532,6 +532,66 @@ function setAttrsSilent(payload, callback) {
 
 // END BLOCK: Worker Includes (core)
 
+// BEGIN BLOCK: Worker Includes (framework)
+// BEGIN MODULE: workers/framework/calculation
+function createSr6CalculationComponent(id, group, label, value, options = {}) {
+  return {
+    id: `${id || ""}`,
+    group: `${group || "general"}`,
+    label: `${label || ""}`,
+    value: parseNumber(value),
+    role: options.role || "pool",
+    source: options.source || "",
+  };
+}
+
+function createSr6CalculationResult(id, components, options = {}) {
+  const normalizedComponents = Array.isArray(components) ? components.filter(Boolean) : [];
+  const calculatedTotal = normalizedComponents
+    .filter((component) => component.role === "pool")
+    .reduce((sum, component) => sum + parseNumber(component.value), 0);
+
+  return {
+    id: `${id || ""}`,
+    total: options.total === undefined ? calculatedTotal : parseNumber(options.total),
+    components: normalizedComponents,
+    context: options.context && typeof options.context === "object" ? options.context : {},
+  };
+}
+// END MODULE: workers/framework/calculation
+
+// BEGIN MODULE: workers/framework/calculation-trace
+function buildSr6CalculationTraceRows(calculation, options = {}) {
+  if (!calculation || !Array.isArray(calculation.components)) return [];
+
+  const prefix = options.labelPrefix ? `${options.labelPrefix} ` : "";
+  const totalLabel = `${prefix}${options.totalLabel || "Gesamtwert"}`;
+  const rows = calculation.components.map((component) => ({
+    label: `${prefix}${component.label}`,
+    value: `${parseNumber(component.value)}`,
+    poolComponent: component.role === "pool",
+    groupKey: component.group || "general",
+    componentId: component.id || "",
+    source: component.source || "",
+  }));
+
+  if (!rows.some((row) => row.label === totalLabel)) {
+    rows.push({
+      label: totalLabel,
+      value: `${parseNumber(calculation.total)}`,
+      poolComponent: false,
+      groupKey: options.groupKey || "general",
+      componentId: `${calculation.id || "calculation"}.total`,
+      source: "calculation",
+    });
+  }
+
+  return rows;
+}
+// END MODULE: workers/framework/calculation-trace
+
+// END BLOCK: Worker Includes (framework)
+
 // BEGIN BLOCK: Worker Includes (rolls)
 // BEGIN MODULE: workers/rolls/definitions/shared.js
 // Geteilte Konstanten fuer Rolltitel, Standard-Reihenfolge und Popup-Slots.
@@ -1574,7 +1634,7 @@ function createInitiativeProbeDefinition(config = {}) {
 // END MODULE: workers/rolls/definitions/builders.js
 
 // BEGIN MODULE: workers/rolls/definitions/core.js
-// Basis-Definitionen fuer generische Initiative-, Attributs- und Attributspaar-Proben.
+// Basis-Definitionen fuer gemeinsame Rollmodelle ohne eigene Fachdomaene.
 const SR6_ROLL_DEFINITIONS_CORE = [
 {
     id: "initiative",
@@ -1582,7 +1642,12 @@ const SR6_ROLL_DEFINITIONS_CORE = [
       titleFallback: "Initiative",
     }),
   },
-{
+];
+// END MODULE: workers/rolls/definitions/core.js
+
+// BEGIN MODULE: workers/domains/attributes/rolls
+const SR6_ROLL_DEFINITIONS_ATTRIBUTES = [
+  {
     id: "attribute_pair",
     ...createAttributeProbeDefinition({
       matchField: "Attributsprobe",
@@ -1594,7 +1659,7 @@ const SR6_ROLL_DEFINITIONS_CORE = [
       titleFallback: "Attributsproben",
     }),
   },
-{
+  {
     id: "attribute",
     ...createAttributeProbeDefinition({
       matchField: "Attribut",
@@ -1608,7 +1673,7 @@ const SR6_ROLL_DEFINITIONS_CORE = [
     }),
   },
 ];
-// END MODULE: workers/rolls/definitions/core.js
+// END MODULE: workers/domains/attributes/rolls
 
 // BEGIN MODULE: workers/rolls/definitions/skills-rolls.js
 // Roll-Definitionen fuer Fertigkeiten, Wissens-/Sprachfelder, Talentsofts und Wissens-/Sprachsofts.
@@ -2303,6 +2368,7 @@ function validateRollDefinitions(definitions) {
 // Setzt alle Domain-Definitionen in der Reihenfolge zusammen, in der der Resolver sie prueft.
 const SR6_ROLL_DEFINITIONS = [
   ...SR6_ROLL_DEFINITIONS_CORE,
+  ...SR6_ROLL_DEFINITIONS_ATTRIBUTES,
   ...SR6_ROLL_DEFINITIONS_SKILLS,
   ...SR6_ROLL_DEFINITIONS_EQUIPMENT,
   ...SR6_ROLL_DEFINITIONS_MAGIC,
@@ -4111,7 +4177,7 @@ function buildCalcDetailGroups(rows, subjectFieldLabel, payload) {
     if (!shouldIncludeCalcDetailRow(row, subjectFieldLabel)) return;
     if (shouldSuppressSourceDetailRow(row)) return;
     const label = row.label;
-    const groupKey = getCalcDetailSourceGroupKey(label, subjectFieldLabel, payload);
+    const groupKey = row.groupKey || getCalcDetailSourceGroupKey(label, subjectFieldLabel, payload);
     const entry = buildSourceDetailEntry(row, rows, groupKey);
     const sourceSeenKey = `${groupKey}::${entry}`;
     if (seen.has(sourceSeenKey)) return;
@@ -4958,10 +5024,12 @@ function resolveSkillProbeAttributePoolOverride(definition, popupState, lookupAt
 function resolveRollAttributeTotal(attributeKey, lookupAttr) {
   const base = lookupAttr(`sr6_attr_${attributeKey}_grundwert`);
   const modifier = lookupAttr(`sr6_attr_${attributeKey}_modifikator`);
-  if (`${base}`.trim() !== "" || `${modifier}`.trim() !== "") {
-    return parseNumber(base) + parseNumber(modifier);
-  }
-  return parseNumber(lookupAttr(`sr6_attr_${attributeKey}_gesamtwert`));
+  return calculateAttributeValue(
+    attributeKey,
+    base,
+    modifier,
+    lookupAttr(`sr6_attr_${attributeKey}_gesamtwert`)
+  ).total;
 }
 
 function resolveRollSkillTotal(skillKey, lookupAttr) {
@@ -5085,13 +5153,24 @@ function appendAttributeDetailRows(rows, lookupAttr, attributeKey, labelPrefix =
   if (!attributeKey) return;
   const base = lookupAttr(`sr6_attr_${attributeKey}_grundwert`);
   const modifier = lookupAttr(`sr6_attr_${attributeKey}_modifikator`);
-  const total = resolveRollAttributeTotal(attributeKey, lookupAttr);
-  const prefix = labelPrefix ? `${labelPrefix} ` : "";
-  const rowOptions = { poolComponent: !!options.poolComponent };
+  const calculation = calculateAttributeValue(
+    attributeKey,
+    base,
+    modifier,
+    lookupAttr(`sr6_attr_${attributeKey}_gesamtwert`)
+  );
 
-  appendRowIfMissing(rows, `${prefix}Basis`, `${parseNumber(base)}`, rowOptions);
-  appendRowIfMissing(rows, `${prefix}Modifikator`, `${parseNumber(modifier)}`, rowOptions);
-  appendRowIfMissing(rows, `${prefix}Gesamtwert`, `${total}`);
+  buildSr6CalculationTraceRows(calculation, {
+    labelPrefix: labelPrefix,
+    groupKey: "attribute",
+  }).forEach((row) => {
+    appendRowIfMissing(rows, row.label, row.value, {
+      poolComponent: !!options.poolComponent && row.poolComponent,
+      groupKey: row.groupKey,
+      componentId: row.componentId,
+      source: row.source,
+    });
+  });
 }
 
 function appendSkillDetailRows(rows, lookupAttr, skillKey, labelPrefix = "Fertigkeitswert", options = {}) {
@@ -6203,12 +6282,18 @@ function appendRowIfMissing(rows, label, value, options = {}) {
     if (options.poolComponent) {
       existingRow.poolComponent = true;
     }
+    if (options.groupKey) existingRow.groupKey = options.groupKey;
+    if (options.componentId) existingRow.componentId = options.componentId;
+    if (options.source) existingRow.source = options.source;
     return;
   }
   rows.push({
     label: label,
     value: normalizedValue,
     poolComponent: !!options.poolComponent,
+    groupKey: options.groupKey || "",
+    componentId: options.componentId || "",
+    source: options.source || "",
   });
 }
 
@@ -7434,7 +7519,41 @@ function registerNumberStepperEvents() {
 // END BLOCK: Worker Includes (rolls)
 
 // BEGIN BLOCK: Worker Includes (compute)
-// BEGIN MODULE: workers/compute/attributes
+// BEGIN MODULE: workers/domains/attributes/calculation
+function calculateAttributeValue(attributeName, baseValue, modifierValue, storedTotal) {
+  const hasExplicitComponents =
+    `${baseValue === undefined || baseValue === null ? "" : baseValue}`.trim() !== "" ||
+    `${modifierValue === undefined || modifierValue === null ? "" : modifierValue}`.trim() !== "";
+  const base = parseNumber(baseValue);
+  const modifier = parseNumber(modifierValue);
+  const components = hasExplicitComponents
+    ? [
+        createSr6CalculationComponent(`${attributeName}.base`, "attribute", "Basis", base),
+        createSr6CalculationComponent(`${attributeName}.modifier`, "attribute", "Modifikator", modifier),
+      ]
+    : [
+        createSr6CalculationComponent(
+          `${attributeName}.stored-total`,
+          "attribute",
+          "Gesamtwert",
+          storedTotal,
+          { source: "legacy-total" }
+        ),
+      ];
+
+  return createSr6CalculationResult(`attribute.${attributeName}`, components, {
+    total: hasExplicitComponents ? base + modifier : parseNumber(storedTotal),
+    context: { attribute: attributeName, hasExplicitComponents: hasExplicitComponents },
+  });
+}
+
+function calculateAttributePairValue(id, firstLabel, firstValue, secondLabel, secondValue) {
+  return createSr6CalculationResult(`attribute-pair.${id}`, [
+    createSr6CalculationComponent(`${id}.first`, "attribute", firstLabel, firstValue),
+    createSr6CalculationComponent(`${id}.second`, "attribute", secondLabel, secondValue),
+  ]);
+}
+
 function appendAttributeRequestKeys(requestKeys) {
   SR6_ATTRIBUTES.forEach((attributeName) => {
     requestKeys.push(`sr6_attr_${attributeName}_grundwert`);
@@ -7447,18 +7566,31 @@ function computeAttributeTotals(values, updates, totals) {
     const baseKey = `sr6_attr_${attributeName}_grundwert`;
     const modifierKey = `sr6_attr_${attributeName}_modifikator`;
     const totalKey = `sr6_attr_${attributeName}_gesamtwert`;
-    const total = parseNumber(values[baseKey]) + parseNumber(values[modifierKey]);
+    const calculation = calculateAttributeValue(
+      attributeName,
+      values[baseKey],
+      values[modifierKey],
+      values[totalKey]
+    );
 
-    totals[attributeName] = total;
-    updates[totalKey] = String(total);
+    totals[attributeName] = calculation.total;
+    updates[totalKey] = String(calculation.total);
   });
 
-  updates.sr6_attrprobe_erinnerungsvermoegen = String(parseNumber(totals.logik) + parseNumber(totals.intuition));
-  updates.sr6_attrprobe_heben_tragen = String(parseNumber(totals.konstitution) + parseNumber(totals.willenskraft));
-  updates.sr6_attrprobe_menschenkenntnis = String(parseNumber(totals.willenskraft) + parseNumber(totals.intuition));
-  updates.sr6_attrprobe_selbstbeherrschung = String(parseNumber(totals.willenskraft) + parseNumber(totals.charisma));
+  updates.sr6_attrprobe_erinnerungsvermoegen = String(
+    calculateAttributePairValue("erinnerungsvermoegen", "Logik", totals.logik, "Intuition", totals.intuition).total
+  );
+  updates.sr6_attrprobe_heben_tragen = String(
+    calculateAttributePairValue("heben_tragen", "Konstitution", totals.konstitution, "Willenskraft", totals.willenskraft).total
+  );
+  updates.sr6_attrprobe_menschenkenntnis = String(
+    calculateAttributePairValue("menschenkenntnis", "Willenskraft", totals.willenskraft, "Intuition", totals.intuition).total
+  );
+  updates.sr6_attrprobe_selbstbeherrschung = String(
+    calculateAttributePairValue("selbstbeherrschung", "Willenskraft", totals.willenskraft, "Charisma", totals.charisma).total
+  );
 }
-// END MODULE: workers/compute/attributes
+// END MODULE: workers/domains/attributes/calculation
 
 // BEGIN MODULE: workers/compute/skills
 function appendSkillRequestKeys(requestKeys) {

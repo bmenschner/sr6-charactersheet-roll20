@@ -4,6 +4,11 @@
 <!-- @include ./core/guards.js -->
 // END BLOCK: Worker Includes (core)
 
+// BEGIN BLOCK: Worker Includes (framework)
+<!-- @include ./framework/calculation.js -->
+<!-- @include ./framework/calculation-trace.js -->
+// END BLOCK: Worker Includes (framework)
+
 // BEGIN BLOCK: Worker Includes (rolls)
 <!-- @include ./rolls/definitions/shared.js -->
 <!-- @include ./rolls/definitions/popup-options.js -->
@@ -13,6 +18,7 @@
 <!-- @include ./rolls/definitions/popup-fields.js -->
 <!-- @include ./rolls/definitions/builders.js -->
 <!-- @include ./rolls/definitions/core.js -->
+<!-- @include ./domains/attributes/rolls.js -->
 <!-- @include ./rolls/definitions/skills-rolls.js -->
 <!-- @include ./rolls/definitions/equipment-rolls.js -->
 <!-- @include ./rolls/definitions/magic.js -->
@@ -34,7 +40,7 @@
 // END BLOCK: Worker Includes (rolls)
 
 // BEGIN BLOCK: Worker Includes (compute)
-<!-- @include ./compute/attributes.js -->
+<!-- @include ./domains/attributes/calculation.js -->
 <!-- @include ./compute/skills.js -->
 <!-- @include ./compute/header-monitor.js -->
 <!-- @include ./compute/combat.js -->

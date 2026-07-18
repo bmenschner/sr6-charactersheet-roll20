@@ -4,6 +4,8 @@ Stand: 18.07.2026
 
 Dieses Verzeichnis ist der operative Refactoring-Backlog. Es gibt bewusst keine zentrale Riesendatei mit allen Feldern, Formeln und historischen Änderungen. Jedes Epic hat einen begrenzten fachlichen Scope und wird separat umgesetzt, getestet und abgeschlossen.
 
+Die fortlaufenden manuellen Sandbox-Prüfungen stehen in der [Roll20-Testübersicht](roll20-test-overview.md).
+
 ## Zielbild
 
 ```text
