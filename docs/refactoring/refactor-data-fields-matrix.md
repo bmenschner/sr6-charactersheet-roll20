@@ -779,8 +779,8 @@ Der Repeating-Bereich `Rigging > Fahrzeuge` bleibt ein Datenblock fuer Fahrzeug-
 | `Initiative` | `Reaktion + Intuition + 1W6` | `Intuition + Intuition + 2W6/3W6`; bei WiFi/Riggerkonsole `Datenverarbeitung + Intuition + 2W6/3W6` | `Pilot x 2 + 3W6` | Global in Rigging-Kernwerten ueber Modus; Fahrzeugzeile hat bewusst kein eigenes Initiativefeld | Kernwert passt fuer Riggerkonsole/WiFi; autonome Drohneninitiative wird nicht in der Fahrzeugzeile modelliert |
 | `Angriffswert` | `Steuern + Sensor` | `Steuern + Sensor` | Montierte Waffe bzw. `Manoevrieren + Sensor` | Fahrzeugzeile zeigt berechneten Angriffswert | Umgesetzt als Vergleichswert; montierte Waffen bleiben Kontext |
 | `Verteidigungswert` | `Steuern + Panzerung` | `Steuern + Panzerung` | `Manoevrieren + Panzerung` | Fahrzeugzeile zeigt berechneten Verteidigungswert | Umgesetzt als Vergleichswert |
-| `Handlingprobe` | `Steuern + Reaktion` | `Steuern + Intuition` plus ggf. Riggerkontrolle | `Ausweichen + Pilot` als pragmatischer autonomer Ersatz | auswählbare Fahrzeugprobe | Umgesetzt |
-| `Angriffsprobe (Fahrzeug als Waffe)` | `Steuern + Reaktion` | `Steuern + Intuition` plus ggf. Riggerkontrolle | `Zielerfassung + Sensor` als pragmatischer Drohnenangriff | auswählbare Fahrzeugprobe | Umgesetzt; autonomer Spezialfall bleibt fachlich vereinfachend |
+| `Handlingprobe` | `Steuern + Reaktion` | `Steuern + Intuition` plus ggf. Riggerkontrolle | `Manoevrieren + Pilot` | auswählbare Fahrzeugprobe | Umgesetzt |
+| `Angriffsprobe (Fahrzeug als Waffe)` | `Steuern + Reaktion` | `Steuern + Intuition` plus ggf. Riggerkontrolle | `Manoevrieren + Pilot` | auswählbare Fahrzeugprobe | Umgesetzt |
 | `Angriffsprobe (Fahrzeugwaffe)` | `Mechanik + Logik`; Spezialisierung/Expertise `Geschuetze` gibt Bonus | `Mechanik + Logik` plus ggf. Riggerkontrolle; Spezialisierung/Expertise `Geschuetze` gibt Bonus | `[Waffe] Zielerfassung + Sensor`; Agent: `Agentenstufe + Sensor` | auswählbare Fahrzeugprobe plus eigener Drohnenwaffen-Kontext | Umgesetzt; `Geschuetze` ist als fixer Waffentyp gesetzt, Waffenmodus ist ein Fernkampf-Modus-Dropdown, Reichweiten haben eigene Rollbuttons mit eigenem Angriffswert |
 | `Verteidigungsprobe` | `Steuern + Reaktion` | `Steuern + Intuition` plus ggf. Riggerkontrolle | `Ausweichen + Pilot` | auswählbare Fahrzeugprobe | Umgesetzt |
 | `Heimlichkeit` | `Heimlichkeit + Geschicklichkeit` | `Heimlichkeit + Logik` plus ggf. Riggerkontrolle | `Stealth + Pilot` | auswählbare Fahrzeugprobe | Umgesetzt |
@@ -792,9 +792,10 @@ Umsetzungsstand:
 
 - Fahrzeug-/Drohnenproben nutzen ein eigenes Rollmodell mit Steuerungsmodus.
 - `Riggerkontrolle-Stufe` und Autosofts wie `Manoevrieren`, `Zielerfassung`, `Ausweichen`, `Stealth` und `Clearsight` werden explizit in der Fahrzeugzeile gepflegt.
+- Bei `Eingesprungen (VR)` wirkt die Riggerkontrolle als Poolbonus, senkt modellierte Handling-Schwellenwerte um ihre Stufe und wird als `+1 Edge erhalten` im Rolltemplate ausgewiesen. Edge wird dabei nicht automatisch auf den Edge-Token gebucht.
 - Bestehende Felder `Handling`, `Beschleunigung`, `Intervall`, `Geschwindigkeit`, `Rumpf`, `Panzerung`, `Pilot`, `Sensor`, `Sitze` und `Modus` bleiben stabile Datenfelder; der fruehere einfache `Waffe`-Kontext wurde zu einem kompakten Drohnenwaffenblock erweitert. Fahrzeugwaffen nutzen Mechanik; bei nicht-autonomen Modi wird `Geschuetze` als Mechanik-Spezialisierung/Expertise beruecksichtigt. Im Modus `Agent` ersetzt `Agentenstufe` die Skill-/Autosoft-Stufe und wird mit `Sensor` oder `Pilot` kombiniert.
 - Proben werden ueber das Feld `Probe` gewaehlt und mit einem Rollbutton gewuerfelt.
-- Der Fahrzeuge/Drohnen-Block ist fuer Issue 12 abgeschlossen. Autonome Drohneninitiative wird nicht in der Fahrzeugzeile modelliert; eine automatische Kopplung an Kampf-Waffenrepeater ist bewusst nicht Teil dieses Stands. Sonderfaelle wie Riggerkontrolle-Edge/Schwellenwertsenkung bleiben spaeterer Rolltemplate-/Regelfeinheit vorbehalten.
+- Der Fahrzeuge/Drohnen-Block ist fuer Issue 12 abgeschlossen. Autonome Drohneninitiative wird nicht in der Fahrzeugzeile modelliert; eine automatische Kopplung an Kampf-Waffenrepeater ist bewusst nicht Teil dieses Stands.
 - Rigging-Programme, Rigging-Zubehoer, Agenten und Manoever bleiben bewusst reine Kontextwerte ohne eigene Berechnungen oder Rollbuttons.
 - Cyberware und Bioware bleiben ebenfalls reine Kontextwerte ohne Berechnungen oder Rollbuttons.
 

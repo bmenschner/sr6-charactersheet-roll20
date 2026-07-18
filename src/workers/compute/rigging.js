@@ -1,10 +1,13 @@
 // BEGIN MODULE: workers/compute/rigging
 function appendRiggingRequestKeys(requestKeys) {
   requestKeys.push("sr6_rigging_modus");
+  requestKeys.push("sr6_initiative_physisch_w6");
   requestKeys.push("sr6_rigging_angriff");
   requestKeys.push("sr6_rigging_schleicher");
   requestKeys.push("sr6_rigging_datenverarbeitung");
   requestKeys.push("sr6_rigging_firewall");
+  requestKeys.push("sr6_rigging_initiative_modifikator");
+  requestKeys.push("sr6_rigging_initiative_w6_modifikator");
   requestKeys.push("sr6_rigging_angriffswert_modifikator");
   requestKeys.push("sr6_rigging_verteidigungswert_modifikator");
 }
@@ -37,13 +40,22 @@ function computeRiggingDerived(values, totals, _skillTotals, updates) {
   const riggingSleaze = parseNumber(values.sr6_rigging_schleicher);
   const riggingDataProcessing = parseNumber(values.sr6_rigging_datenverarbeitung);
   const riggingFirewall = parseNumber(values.sr6_rigging_firewall);
-  const riggingBasis =
-    riggingInitiativeMode.basisSource === "matrix"
-      ? (totals.intuition || 0) + riggingDataProcessing
-      : (totals.reaktion || 0) + (totals.intuition || 0);
+  const riggingInitiativeIsVr = riggingInitiativeMode.basisSource === "matrix";
+  const riggingInitiativeBasisMod = riggingInitiativeIsVr
+    ? parseNumber(values.sr6_rigging_initiative_modifikator)
+    : 0;
+  const riggingInitiativeW6Mod = riggingInitiativeIsVr
+    ? parseNumber(values.sr6_rigging_initiative_w6_modifikator)
+    : 0;
+  const riggingBasis = riggingInitiativeIsVr
+    ? (totals.intuition || 0) + riggingDataProcessing + riggingInitiativeBasisMod
+    : (totals.reaktion || 0) + (totals.intuition || 0);
+  const riggingInitiativeW6 = riggingInitiativeIsVr
+    ? riggingInitiativeMode.w6 + riggingInitiativeW6Mod
+    : parseNumber(values.sr6_initiative_physisch_w6) || riggingInitiativeMode.w6;
 
-  updates.sr6_rigging_initiative = String(riggingBasis);
-  updates.sr6_rigging_initiative_w6 = String(riggingInitiativeMode.w6);
+  updates.sr6_rigging_initiative = String(Math.max(0, riggingBasis));
+  updates.sr6_rigging_initiative_w6 = String(Math.max(0, riggingInitiativeW6));
   updates.sr6_rigging_angriffswert = String(
     riggingAttack + riggingSleaze + parseNumber(values.sr6_rigging_angriffswert_modifikator)
   );
@@ -88,13 +100,19 @@ function getRiggingVehicleProbeValue(probeKey, mode, data) {
   }
 
   if (modeKey === "autonomous") {
-    if (probeKey === "weapon_attack" || probeKey === "ramming_attack") {
+    if (probeKey === "weapon_attack") {
       return {
         value: data.zielerfassung + data.sensor,
         formula: "Zielerfassung + Sensor",
       };
     }
-    if (probeKey === "defense" || probeKey === "handling") {
+    if (probeKey === "handling" || probeKey === "ramming_attack") {
+      return {
+        value: data.manoevrieren + data.pilot,
+        formula: "Manövrieren + Pilot",
+      };
+    }
+    if (probeKey === "defense") {
       return {
         value: data.ausweichen + data.pilot,
         formula: "Ausweichen + Pilot",
@@ -209,7 +227,37 @@ function getRiggingVehicleMonitorValue(data) {
   return Math.ceil(data.rumpf / 2) + 8;
 }
 
+function resolveRiggingVehicleHandlingEnvironment(environment) {
+  return `${environment || ""}`.trim() === "Gelände" ? "Gelände" : "Straße";
+}
+
+function getRiggingVehicleModifiedValue(values, rowPrefix, key) {
+  return parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_${key}`]) +
+    parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_${key}_modifikator`]);
+}
+
+function getRiggingVehicleHandlingDetail(values, rowPrefix) {
+  const environment = resolveRiggingVehicleHandlingEnvironment(
+    values[`${rowPrefix}_sr6_rigging_fahrzeug_handling_umgebung`]
+  );
+  const street = parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_handling`]);
+  const terrain = parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_handling_gelaende`]);
+  const modifier = parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_handling_modifikator`]);
+  const selectedBase = environment === "Gelände" ? terrain : street;
+
+  return {
+    environment: environment,
+    street: street,
+    terrain: terrain,
+    modifier: modifier,
+    selectedBase: selectedBase,
+    total: selectedBase + modifier,
+  };
+}
+
 function buildRiggingVehicleData(values, rowPrefix) {
+  const handlingDetail = getRiggingVehicleHandlingDetail(values, rowPrefix);
+
   return {
     reaktion: parseNumber(values.sr6_attr_reaktion_gesamtwert),
     geschicklichkeit: parseNumber(values.sr6_attr_geschicklichkeit_gesamtwert),
@@ -221,10 +269,19 @@ function buildRiggingVehicleData(values, rowPrefix) {
     mechanikExpertise: values.sr6_skill_mechanik_expertise,
     heimlichkeit: parseNumber(values.sr6_skill_heimlichkeit_gesamtwert),
     wahrnehmung: parseNumber(values.sr6_skill_wahrnehmung_gesamtwert),
-    rumpf: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_rumpf`]),
-    panzerung: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_panzerung`]),
-    pilot: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_pilot`]),
-    sensor: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_sensor`]),
+    handling: handlingDetail.total,
+    handlingStrasse: handlingDetail.street + handlingDetail.modifier,
+    handlingGelaende: handlingDetail.terrain + handlingDetail.modifier,
+    handlingModifikator: handlingDetail.modifier,
+    handlingUmgebung: handlingDetail.environment,
+    handlingSchwellenwert: handlingDetail.total,
+    beschleunigung: getRiggingVehicleModifiedValue(values, rowPrefix, "beschleunigung"),
+    intervall: getRiggingVehicleModifiedValue(values, rowPrefix, "intervall"),
+    geschwindigkeit: getRiggingVehicleModifiedValue(values, rowPrefix, "geschwindigkeit"),
+    rumpf: getRiggingVehicleModifiedValue(values, rowPrefix, "rumpf"),
+    panzerung: getRiggingVehicleModifiedValue(values, rowPrefix, "panzerung"),
+    pilot: getRiggingVehicleModifiedValue(values, rowPrefix, "pilot"),
+    sensor: getRiggingVehicleModifiedValue(values, rowPrefix, "sensor"),
     agentenstufe: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_agentenstufe`]),
     riggerkontrolle: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_riggerkontrolle`]),
     manoevrieren: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_manoevrieren`]),
@@ -238,10 +295,24 @@ function buildRiggingVehicleData(values, rowPrefix) {
 function appendRiggingVehicleRequestKeys(requestKeys, rowPrefix) {
   requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_probe`);
   requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_modus`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_handling`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_handling_gelaende`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_handling_umgebung`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_beschleunigung`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_intervall`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_geschwindigkeit`);
   requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_rumpf`);
   requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_panzerung`);
   requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_pilot`);
   requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_sensor`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_handling_modifikator`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_beschleunigung_modifikator`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_intervall_modifikator`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_geschwindigkeit_modifikator`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_rumpf_modifikator`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_panzerung_modifikator`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_pilot_modifikator`);
+  requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_sensor_modifikator`);
   requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_agentenstufe`);
   requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_riggerkontrolle`);
   requestKeys.push(`${rowPrefix}_sr6_rigging_fahrzeug_manoevrieren`);

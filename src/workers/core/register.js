@@ -84,6 +84,8 @@ function buildRecalcEvents() {
   events.push("change:sr6_matrix_angriffswert_modifikator");
   events.push("change:sr6_matrix_verteidigungswert_modifikator");
   events.push("change:sr6_rigging_modus");
+  events.push("change:sr6_rigging_initiative_modifikator");
+  events.push("change:sr6_rigging_initiative_w6_modifikator");
   events.push("change:sr6_rigging_angriff");
   events.push("change:sr6_rigging_schleicher");
   events.push("change:sr6_rigging_datenverarbeitung");
@@ -183,10 +185,24 @@ function registerWorkerEvents() {
     [
       "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_probe",
       "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_modus",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_handling",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_handling_gelaende",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_handling_umgebung",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_beschleunigung",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_intervall",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_geschwindigkeit",
       "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_rumpf",
       "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_panzerung",
       "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_pilot",
       "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_sensor",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_handling_modifikator",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_beschleunigung_modifikator",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_intervall_modifikator",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_geschwindigkeit_modifikator",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_rumpf_modifikator",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_panzerung_modifikator",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_pilot_modifikator",
+      "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_sensor_modifikator",
       "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_agentenstufe",
       "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_riggerkontrolle",
       "change:repeating_sr6riggingfahrzeuge:sr6_rigging_fahrzeug_manoevrieren",

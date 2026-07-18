@@ -190,6 +190,16 @@ const SR6_FORMULA_COMPONENTS = {
   "Clearsight": { type: "rigging", attr: "sr6_rigging_fahrzeug_clearsight" },
 };
 
+function resolveRiggingVehicleDetail(lookupAttr, attrName) {
+  const base = parseNumber(lookupAttr(attrName));
+  const modifier = parseNumber(lookupAttr(`${attrName}_modifikator`));
+  return {
+    base: base,
+    modifier: modifier,
+    total: base + modifier,
+  };
+}
+
 function resolveMatrixCoreDetail(lookupAttr, matrixKey) {
   const base = parseNumber(lookupAttr(`sr6_matrix_${matrixKey}`));
   const modifier = parseNumber(lookupAttr(`sr6_matrix_${matrixKey}_modifikator`));
@@ -295,6 +305,13 @@ function appendGenericFormulaComponentRows(rows, lookupAttr, formula, labelPrefi
       if (component.type === "matrix") {
         const matrixKey = `${component.attr || ""}`.replace(/^sr6_matrix_/, "");
         const detail = resolveMatrixCoreDetail(lookupAttr, matrixKey);
+        appendRowIfMissing(rows, `${label} Basis`, `${detail.base * multiplier}`, rowOptions);
+        appendRowIfMissing(rows, `${label} Modifikator`, `${detail.modifier * multiplier}`, rowOptions);
+        appendRowIfMissing(rows, `${label} Gesamtwert`, `${detail.total * multiplier}`);
+        return;
+      }
+      if (component.type === "rigging") {
+        const detail = resolveRiggingVehicleDetail(lookupAttr, component.attr);
         appendRowIfMissing(rows, `${label} Basis`, `${detail.base * multiplier}`, rowOptions);
         appendRowIfMissing(rows, `${label} Modifikator`, `${detail.modifier * multiplier}`, rowOptions);
         appendRowIfMissing(rows, `${label} Gesamtwert`, `${detail.total * multiplier}`);
@@ -1572,6 +1589,12 @@ function runEquipmentProbeFromContext(context, lookupAttr, resolvedFields, popup
 }
 
 function buildRiggingVehicleRollDataFromLookup(lookupAttr) {
+  const handlingEnvironment = resolveRiggingVehicleHandlingEnvironment(lookupAttr("sr6_rigging_fahrzeug_handling_umgebung"));
+  const handlingStreet = parseNumber(lookupAttr("sr6_rigging_fahrzeug_handling"));
+  const handlingTerrain = parseNumber(lookupAttr("sr6_rigging_fahrzeug_handling_gelaende"));
+  const handlingModifier = parseNumber(lookupAttr("sr6_rigging_fahrzeug_handling_modifikator"));
+  const selectedHandlingBase = handlingEnvironment === "Gelände" ? handlingTerrain : handlingStreet;
+
   return {
     reaktion: parseNumber(lookupAttr("sr6_attr_reaktion_gesamtwert")),
     geschicklichkeit: parseNumber(lookupAttr("sr6_attr_geschicklichkeit_gesamtwert")),
@@ -1583,10 +1606,19 @@ function buildRiggingVehicleRollDataFromLookup(lookupAttr) {
     mechanikExpertise: lookupAttr("sr6_skill_mechanik_expertise"),
     heimlichkeit: parseNumber(lookupAttr("sr6_skill_heimlichkeit_gesamtwert")),
     wahrnehmung: parseNumber(lookupAttr("sr6_skill_wahrnehmung_gesamtwert")),
-    rumpf: parseNumber(lookupAttr("sr6_rigging_fahrzeug_rumpf")),
-    panzerung: parseNumber(lookupAttr("sr6_rigging_fahrzeug_panzerung")),
-    pilot: parseNumber(lookupAttr("sr6_rigging_fahrzeug_pilot")),
-    sensor: parseNumber(lookupAttr("sr6_rigging_fahrzeug_sensor")),
+    handling: selectedHandlingBase + handlingModifier,
+    handlingStrasse: handlingStreet + handlingModifier,
+    handlingGelaende: handlingTerrain + handlingModifier,
+    handlingModifikator: handlingModifier,
+    handlingUmgebung: handlingEnvironment,
+    handlingSchwellenwert: selectedHandlingBase + handlingModifier,
+    beschleunigung: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_beschleunigung").total,
+    intervall: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_intervall").total,
+    geschwindigkeit: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_geschwindigkeit").total,
+    rumpf: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_rumpf").total,
+    panzerung: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_panzerung").total,
+    pilot: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_pilot").total,
+    sensor: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_sensor").total,
     agentenstufe: parseNumber(lookupAttr("sr6_rigging_fahrzeug_agentenstufe")),
     riggerkontrolle: parseNumber(lookupAttr("sr6_rigging_fahrzeug_riggerkontrolle")),
     manoevrieren: parseNumber(lookupAttr("sr6_rigging_fahrzeug_manoevrieren")),
@@ -1595,6 +1627,19 @@ function buildRiggingVehicleRollDataFromLookup(lookupAttr) {
     stealth: parseNumber(lookupAttr("sr6_rigging_fahrzeug_stealth")),
     clearsight: parseNumber(lookupAttr("sr6_rigging_fahrzeug_clearsight")),
   };
+}
+
+function getRiggingVehicleRiggerControlEffect(mode, data) {
+  if (normalizeRiggingVehicleMode(mode) !== "jumped_in_vr") {
+    return 0;
+  }
+  return Math.max(0, parseNumber(data && data.riggerkontrolle));
+}
+
+function getRiggingVehicleEffectiveHandlingThreshold(mode, data) {
+  const threshold = parseNumber(data && data.handlingSchwellenwert);
+  const riggerControl = getRiggingVehicleRiggerControlEffect(mode, data);
+  return Math.max(0, threshold - riggerControl);
 }
 
 function buildRiggingVehicleWeaponRangeText(lookupAttr) {
@@ -1616,6 +1661,7 @@ function runRiggingVehicleProbeFromContext(context, lookupAttr, resolvedFields, 
   const mode = lookupAttr("sr6_rigging_fahrzeug_modus") || resolvedFields.Modus || "Autonom";
   const data = buildRiggingVehicleRollDataFromLookup(lookupAttr);
   const probe = getRiggingVehicleProbeValue(probeKey, mode, data);
+  const riggerControlEffect = getRiggingVehicleRiggerControlEffect(mode, data);
   const baseAttackValue = probeKey === "weapon_attack" && resolvedFields.Angriffswert
     ? resolvedFields.Angriffswert
     : `${getRiggingVehicleAttackValue(mode, data)}`;
@@ -1652,6 +1698,17 @@ function runRiggingVehicleProbeFromContext(context, lookupAttr, resolvedFields, 
   rows.push({ label: "Probe", value: getRiggingVehicleProbeLabel(probeKey) });
   rows.push({ label: "Formel", value: probe.formula });
   appendRowsFormulaDetails(rows, lookupAttr);
+  if (probeKey === "handling") {
+    rows.push({ label: "Handling", value: data.handlingUmgebung });
+    rows.push({ label: "Straßenhandling", value: `${data.handlingStrasse}` });
+    rows.push({ label: "Geländehandling", value: `${data.handlingGelaende}` });
+    rows.push({ label: "Handling-Modifikator", value: `${data.handlingModifikator}` });
+    rows.push({ label: "Handling-Schwellenwert", value: `${data.handlingSchwellenwert}` });
+    if (riggerControlEffect > 0) {
+      rows.push({ label: "Riggerkontrolle-Senkung", value: `-${riggerControlEffect}` });
+      rows.push({ label: "Effektiver Handling-Schwellenwert", value: `${getRiggingVehicleEffectiveHandlingThreshold(mode, data)}` });
+    }
+  }
   rows.push({ label: "Modus", value: mode });
   if (fireMode && attackValueModifier !== 0) {
     rows.push({ label: "Angriffswert-Basis", value: `${parseNumber(baseAttackValue)}` });
@@ -1687,6 +1744,9 @@ function runRiggingVehicleProbeFromContext(context, lookupAttr, resolvedFields, 
   }
   if (normalizeRiggingVehicleMode(mode) === "jumped_in_vr") {
     rows.push({ label: "Riggerkontrolle", value: `${data.riggerkontrolle}` });
+    if (riggerControlEffect > 0) {
+      rows.push({ label: "Riggerkontrolle-Edge", value: "+1 Edge erhalten" });
+    }
   }
   if (normalizeRiggingVehicleMode(mode) === "agent") {
     rows.push({ label: "Agentenstufe", value: `${data.agentenstufe}` });
