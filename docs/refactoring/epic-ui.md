@@ -44,5 +44,6 @@ Das Sheet erhält eine homogene Oberfläche aus vorhandenen Patterns. Dieses Epi
 - `docs/ui-patterns.md` nennt für jedes gemeinsame Control ein aktives kanonisches Beispiel.
 - Alle HTML-Partials unter `src/html/` wurden gegen den Include-Graph geprüft; es gibt keine inaktiven Source-Partials.
 - Ein Node-Test prüft alle statischen `data-i18n`- und `data-i18n-title`-Referenzen gegen `src/i18n/translation.json`.
+- Der nicht funktionierende eigene DE/EN/FR-Runtime-Switcher wurde entfernt; `translation.json` und Roll20s native `data-i18n`-Verarbeitung sind die einzige Übersetzungsquelle.
 - Bestehende Controls und Layouts wurden nicht kosmetisch neu gebaut, weil kein konkreter Funktions- oder Konsistenzfehler vorlag.
 - Hardcodierte technische Rolltemplate-Texte und `aria-label`-Fallbacks bleiben bestehen, bis Roll20 ihre Lokalisierung im jeweiligen Kontext zuverlässig unterstützt.
