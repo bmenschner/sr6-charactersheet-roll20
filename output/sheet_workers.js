@@ -816,51 +816,6 @@ const SR6_POPUP_SELECT_OPTION_SETS = {
 };
 // END MODULE: workers/rolls/definitions/popup-options.js
 
-// BEGIN MODULE: workers/rolls/definitions/equipment.js
-// Datenquellen fuer Ausruestungsbezug: welche Attribute und Fertigkeiten im Ausruestungs-Dropdown ausgewaehlt werden koennen.
-const SR6_EQUIPMENT_SOURCE_OPTIONS = {
-  "attr:konstitution": { label: "Konstitution", type: "Attribut", attr: "sr6_attr_konstitution_gesamtwert" },
-  "attr:geschicklichkeit": { label: "Geschicklichkeit", type: "Attribut", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
-  "attr:reaktion": { label: "Reaktion", type: "Attribut", attr: "sr6_attr_reaktion_gesamtwert" },
-  "attr:staerke": { label: "Stärke", type: "Attribut", attr: "sr6_attr_staerke_gesamtwert" },
-  "attr:willenskraft": { label: "Willenskraft", type: "Attribut", attr: "sr6_attr_willenskraft_gesamtwert" },
-  "attr:logik": { label: "Logik", type: "Attribut", attr: "sr6_attr_logik_gesamtwert" },
-  "attr:intuition": { label: "Intuition", type: "Attribut", attr: "sr6_attr_intuition_gesamtwert" },
-  "attr:charisma": { label: "Charisma", type: "Attribut", attr: "sr6_attr_charisma_gesamtwert" },
-  "attr:edge": { label: "Edge", type: "Attribut", attr: "sr6_attr_edge_gesamtwert" },
-  "attr:magie_resonanz": { label: "Magie/Resonanz", type: "Attribut", attr: "sr6_attr_magie_resonanz_gesamtwert" },
-  "skill:astral": { label: "Astral", type: "Fertigkeit", attr: "sr6_skill_astral_gesamtwert" },
-  "skill:athletik": { label: "Athletik", type: "Fertigkeit", attr: "sr6_skill_athletik_gesamtwert" },
-  "skill:beschwoeren": { label: "Beschwören", type: "Fertigkeit", attr: "sr6_skill_beschwoeren_gesamtwert" },
-  "skill:biotech": { label: "Biotech", type: "Fertigkeit", attr: "sr6_skill_biotech_gesamtwert" },
-  "skill:cracken": { label: "Cracken", type: "Fertigkeit", attr: "sr6_skill_cracken_gesamtwert" },
-  "skill:einfluss": { label: "Einfluss", type: "Fertigkeit", attr: "sr6_skill_einfluss_gesamtwert" },
-  "skill:elektronik": { label: "Elektronik", type: "Fertigkeit", attr: "sr6_skill_elektronik_gesamtwert" },
-  "skill:exotische_waffen": { label: "Exotische Waffen", type: "Fertigkeit", attr: "sr6_skill_exotische_waffen_gesamtwert" },
-  "skill:feuerwaffen": { label: "Feuerwaffen", type: "Fertigkeit", attr: "sr6_skill_feuerwaffen_gesamtwert" },
-  "skill:heimlichkeit": { label: "Heimlichkeit", type: "Fertigkeit", attr: "sr6_skill_heimlichkeit_gesamtwert" },
-  "skill:hexerei": { label: "Hexerei", type: "Fertigkeit", attr: "sr6_skill_hexerei_gesamtwert" },
-  "skill:mechanik": { label: "Mechanik", type: "Fertigkeit", attr: "sr6_skill_mechanik_gesamtwert" },
-  "skill:nahkampf": { label: "Nahkampf", type: "Fertigkeit", attr: "sr6_skill_nahkampf_gesamtwert" },
-  "skill:natur": { label: "Natur", type: "Fertigkeit", attr: "sr6_skill_natur_gesamtwert" },
-  "skill:steuern": { label: "Steuern", type: "Fertigkeit", attr: "sr6_skill_steuern_gesamtwert" },
-  "skill:tasken": { label: "Tasken", type: "Fertigkeit", attr: "sr6_skill_tasken_gesamtwert" },
-  "skill:ueberreden": { label: "Überreden", type: "Fertigkeit", attr: "sr6_skill_ueberreden_gesamtwert" },
-  "skill:verzaubern": { label: "Verzaubern", type: "Fertigkeit", attr: "sr6_skill_verzaubern_gesamtwert" },
-  "skill:wahrnehmung": { label: "Wahrnehmung", type: "Fertigkeit", attr: "sr6_skill_wahrnehmung_gesamtwert" },
-};
-
-function getEquipmentSourceOption(sourceKey) {
-  return SR6_EQUIPMENT_SOURCE_OPTIONS[`${sourceKey || ""}`.trim()] || null;
-}
-
-function getEquipmentSourceAttributeRefs() {
-  return Object.keys(SR6_EQUIPMENT_SOURCE_OPTIONS)
-    .map((sourceKey) => SR6_EQUIPMENT_SOURCE_OPTIONS[sourceKey].attr)
-    .filter((attr) => !!attr);
-}
-// END MODULE: workers/rolls/definitions/equipment.js
-
 // BEGIN MODULE: workers/rolls/definitions/popup-fields.js
 // Gemeinsame Popup-Feldgruppen, die von mehreren Roll-Definitionen wiederverwendet werden.
 const SR6_DEFAULT_POPUP_FIELDS = [
@@ -1670,10 +1625,52 @@ const SR6_ROLL_DEFINITIONS_SKILLS = [
 ];
 // END MODULE: workers/domains/skills/rolls
 
-// BEGIN MODULE: workers/rolls/definitions/equipment-rolls.js
-// Roll-Definitionen fuer Ausruestungs- und einfache Stufenproben.
+// BEGIN MODULE: workers/domains/equipment/rolls
+// Datenquellen fuer Ausruestungsbezug: welche Attribute und Fertigkeiten im Ausruestungs-Dropdown ausgewaehlt werden koennen.
+const SR6_EQUIPMENT_SOURCE_OPTIONS = {
+  "attr:konstitution": { label: "Konstitution", type: "Attribut", attr: "sr6_attr_konstitution_gesamtwert" },
+  "attr:geschicklichkeit": { label: "Geschicklichkeit", type: "Attribut", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
+  "attr:reaktion": { label: "Reaktion", type: "Attribut", attr: "sr6_attr_reaktion_gesamtwert" },
+  "attr:staerke": { label: "Stärke", type: "Attribut", attr: "sr6_attr_staerke_gesamtwert" },
+  "attr:willenskraft": { label: "Willenskraft", type: "Attribut", attr: "sr6_attr_willenskraft_gesamtwert" },
+  "attr:logik": { label: "Logik", type: "Attribut", attr: "sr6_attr_logik_gesamtwert" },
+  "attr:intuition": { label: "Intuition", type: "Attribut", attr: "sr6_attr_intuition_gesamtwert" },
+  "attr:charisma": { label: "Charisma", type: "Attribut", attr: "sr6_attr_charisma_gesamtwert" },
+  "attr:edge": { label: "Edge", type: "Attribut", attr: "sr6_attr_edge_gesamtwert" },
+  "attr:magie_resonanz": { label: "Magie/Resonanz", type: "Attribut", attr: "sr6_attr_magie_resonanz_gesamtwert" },
+  "skill:astral": { label: "Astral", type: "Fertigkeit", attr: "sr6_skill_astral_gesamtwert" },
+  "skill:athletik": { label: "Athletik", type: "Fertigkeit", attr: "sr6_skill_athletik_gesamtwert" },
+  "skill:beschwoeren": { label: "Beschwören", type: "Fertigkeit", attr: "sr6_skill_beschwoeren_gesamtwert" },
+  "skill:biotech": { label: "Biotech", type: "Fertigkeit", attr: "sr6_skill_biotech_gesamtwert" },
+  "skill:cracken": { label: "Cracken", type: "Fertigkeit", attr: "sr6_skill_cracken_gesamtwert" },
+  "skill:einfluss": { label: "Einfluss", type: "Fertigkeit", attr: "sr6_skill_einfluss_gesamtwert" },
+  "skill:elektronik": { label: "Elektronik", type: "Fertigkeit", attr: "sr6_skill_elektronik_gesamtwert" },
+  "skill:exotische_waffen": { label: "Exotische Waffen", type: "Fertigkeit", attr: "sr6_skill_exotische_waffen_gesamtwert" },
+  "skill:feuerwaffen": { label: "Feuerwaffen", type: "Fertigkeit", attr: "sr6_skill_feuerwaffen_gesamtwert" },
+  "skill:heimlichkeit": { label: "Heimlichkeit", type: "Fertigkeit", attr: "sr6_skill_heimlichkeit_gesamtwert" },
+  "skill:hexerei": { label: "Hexerei", type: "Fertigkeit", attr: "sr6_skill_hexerei_gesamtwert" },
+  "skill:mechanik": { label: "Mechanik", type: "Fertigkeit", attr: "sr6_skill_mechanik_gesamtwert" },
+  "skill:nahkampf": { label: "Nahkampf", type: "Fertigkeit", attr: "sr6_skill_nahkampf_gesamtwert" },
+  "skill:natur": { label: "Natur", type: "Fertigkeit", attr: "sr6_skill_natur_gesamtwert" },
+  "skill:steuern": { label: "Steuern", type: "Fertigkeit", attr: "sr6_skill_steuern_gesamtwert" },
+  "skill:tasken": { label: "Tasken", type: "Fertigkeit", attr: "sr6_skill_tasken_gesamtwert" },
+  "skill:ueberreden": { label: "Überreden", type: "Fertigkeit", attr: "sr6_skill_ueberreden_gesamtwert" },
+  "skill:verzaubern": { label: "Verzaubern", type: "Fertigkeit", attr: "sr6_skill_verzaubern_gesamtwert" },
+  "skill:wahrnehmung": { label: "Wahrnehmung", type: "Fertigkeit", attr: "sr6_skill_wahrnehmung_gesamtwert" },
+};
+
+function getEquipmentSourceOption(sourceKey) {
+  return SR6_EQUIPMENT_SOURCE_OPTIONS[`${sourceKey || ""}`.trim()] || null;
+}
+
+function getEquipmentSourceAttributeRefs() {
+  return Object.keys(SR6_EQUIPMENT_SOURCE_OPTIONS)
+    .map((sourceKey) => SR6_EQUIPMENT_SOURCE_OPTIONS[sourceKey].attr)
+    .filter((attr) => !!attr);
+}
+
 const SR6_ROLL_DEFINITIONS_EQUIPMENT = [
-{
+  {
     id: "equipment",
     probeModel: "equipment_probe",
     matchField: "Ausrüstung",
@@ -1686,6 +1683,11 @@ const SR6_ROLL_DEFINITIONS_EQUIPMENT = [
     internalFields: ["Auswahl"],
     titleFallback: "Ausrüstung",
   },
+];
+// END MODULE: workers/domains/equipment/rolls
+
+// BEGIN MODULE: workers/domains/biography/rolls
+const SR6_ROLL_DEFINITIONS_BIOGRAPHY = [
   {
     id: "sin",
     probeModel: "equipment_probe",
@@ -1699,7 +1701,7 @@ const SR6_ROLL_DEFINITIONS_EQUIPMENT = [
     titleFallback: "SIN",
   },
 ];
-// END MODULE: workers/rolls/definitions/equipment-rolls.js
+// END MODULE: workers/domains/biography/rolls
 
 // BEGIN MODULE: workers/domains/magic/rolls
 // Roll-Definitionen fuer Magie: Zauber, Beschwoeren, Magie-Kernwerte und astrale Verteidigungs-/Widerstandsproben.
@@ -2372,6 +2374,7 @@ const SR6_ROLL_DEFINITIONS = [
   ...SR6_ROLL_DEFINITIONS_ATTRIBUTES,
   ...SR6_ROLL_DEFINITIONS_SKILLS,
   ...SR6_ROLL_DEFINITIONS_EQUIPMENT,
+  ...SR6_ROLL_DEFINITIONS_BIOGRAPHY,
   ...SR6_ROLL_DEFINITIONS_MAGIC,
   ...SR6_ROLL_DEFINITIONS_MATRIX,
   ...SR6_ROLL_DEFINITIONS_RIGGING,
@@ -6418,8 +6421,12 @@ function runEquipmentProbeFromContext(context, lookupAttr, resolvedFields, popup
   const sourceValue = sourceOption ? parseNumber(lookupAttr(sourceOption.attr)) : 0;
   const rating = parseNumber((resolvedFields && resolvedFields.Stufe) || lookupAttr(context.poolAttribute));
   const ratingMultiplier = `${((popupState.selectedValues || {}).equipment_rating_x2) || ""}`.trim() === "1" ? 2 : 1;
-  const ratingValue = rating * ratingMultiplier;
-  const poolBasisOverride = sourceValue + ratingValue;
+  const calculation = usesEquipmentSource
+    ? calculateEquipmentProbe(sourceValue, rating, ratingMultiplier)
+    : calculateSinVerificationPool(rating);
+  const ratingComponent = calculation.components.find((component) => component.id === "equipment.rating" || component.id === "sin.rating");
+  const ratingValue = ratingComponent ? ratingComponent.value : rating;
+  const poolBasisOverride = calculation.total;
   const edgeOptions = resolveEdgeBoostOptions(popupState, lookupAttr);
   const rollOnlyPoolModifier = getRollOnlyPoolModifier(context, lookupAttr);
   const computation = buildProbeComputation(
@@ -9045,6 +9052,34 @@ function syncRiggingVehicleProbes(callback) {
   });
 }
 // END MODULE: workers/domains/rigging/calculation
+
+// BEGIN MODULE: workers/domains/equipment/calculation
+function calculateEquipmentProbe(sourceValue, rating, ratingMultiplier) {
+  const normalizedMultiplier = Math.max(1, parseNumber(ratingMultiplier) || 1);
+  const source = parseNumber(sourceValue);
+  const effectiveRating = parseNumber(rating) * normalizedMultiplier;
+
+  return createSr6CalculationResult("equipment.probe", [
+    createSr6CalculationComponent("equipment.source", "equipment", "Bezugswert", source),
+    createSr6CalculationComponent(
+      "equipment.rating",
+      "equipment",
+      normalizedMultiplier === 2 ? "Stufe x2" : "Stufe",
+      effectiveRating
+    ),
+  ], {
+    context: { ratingMultiplier: normalizedMultiplier },
+  });
+}
+// END MODULE: workers/domains/equipment/calculation
+
+// BEGIN MODULE: workers/domains/biography/calculation
+function calculateSinVerificationPool(rating) {
+  return createSr6CalculationResult("biography.sin", [
+    createSr6CalculationComponent("sin.rating", "equipment", "Stufe", rating),
+  ]);
+}
+// END MODULE: workers/domains/biography/calculation
 
 // END BLOCK: Worker Includes (compute)
 

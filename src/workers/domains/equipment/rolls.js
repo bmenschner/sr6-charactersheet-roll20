@@ -1,4 +1,4 @@
-// BEGIN MODULE: workers/rolls/definitions/equipment.js
+// BEGIN MODULE: workers/domains/equipment/rolls
 // Datenquellen fuer Ausruestungsbezug: welche Attribute und Fertigkeiten im Ausruestungs-Dropdown ausgewaehlt werden koennen.
 const SR6_EQUIPMENT_SOURCE_OPTIONS = {
   "attr:konstitution": { label: "Konstitution", type: "Attribut", attr: "sr6_attr_konstitution_gesamtwert" },
@@ -41,4 +41,20 @@ function getEquipmentSourceAttributeRefs() {
     .map((sourceKey) => SR6_EQUIPMENT_SOURCE_OPTIONS[sourceKey].attr)
     .filter((attr) => !!attr);
 }
-// END MODULE: workers/rolls/definitions/equipment.js
+
+const SR6_ROLL_DEFINITIONS_EQUIPMENT = [
+  {
+    id: "equipment",
+    probeModel: "equipment_probe",
+    matchField: "Ausrüstung",
+    matchPoolPrefix: "sr6_ausruestung_",
+    titleMode: "field-short",
+    titleField: "Ausrüstung",
+    primaryFields: ["Ausrüstung"],
+    extraFields: ["Stufe"],
+    popupFields: createEquipmentPopupFields(),
+    internalFields: ["Auswahl"],
+    titleFallback: "Ausrüstung",
+  },
+];
+// END MODULE: workers/domains/equipment/rolls

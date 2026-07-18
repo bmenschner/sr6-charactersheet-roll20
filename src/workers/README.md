@@ -23,6 +23,10 @@ Die Worker sind jetzt entlang der Zielarchitektur aufgeteilt:
   - `matrix/rolls.js`
   - `rigging/calculation.js`
   - `rigging/rolls.js`
+  - `equipment/calculation.js`
+  - `equipment/rolls.js`
+  - `biography/calculation.js`
+  - `biography/rolls.js`
 - `src/workers/rolls/`
   - `definition-resolver.js` (Roll-Definitionsauswahl, Titellogik, Feldreihenfolge und Popup-State-Helfer)
   - `context.js` (Template/Attribut-Kontext aufbauen)

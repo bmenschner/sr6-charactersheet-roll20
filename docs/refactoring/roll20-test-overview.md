@@ -94,6 +94,17 @@ Statusmarkierungen:
 - [ ] Fahrzeugwaffe zeigt Waffe, Munition, Feuermodus, Reichweite, Angriffswert und Schaden nachvollziehbar.
 - [ ] Programme, Zubehör, Agenten und Manöver speichern bestehende Daten unverändert.
 
+## Epic 7: Ausrüstung und Biographie
+
+- [ ] Ausrüstungswurf ohne Bezug: Pool entspricht der Stufe; Notiz erscheint im Notiz-Infofenster.
+- [ ] Ausrüstungswurf mit Attributsbezug: Pool = Attributgesamtwert + Stufe; Attributsberechnung und Stufe erscheinen getrennt.
+- [ ] Ausrüstungswurf mit Fertigkeitsbezug: Pool = Fertigkeitsgesamtwert + Stufe; Fertigkeitsberechnung und Stufe erscheinen getrennt.
+- [ ] Popup `Stufe x2`: nur der Stufenanteil wird verdoppelt; Bezugswert bleibt einmal enthalten.
+- [ ] SIN-Stufenwurf: Pool entspricht ausschließlich der SIN-Stufe; Name, Erfolge, Würfeldetails und Edge werden angezeigt.
+- [ ] Bestehende Ausrüstung-, Cyberware-, Bioware-, SIN-, Lebensstil- und Connection-Einträge bleiben nach Öffnen/Speichern unverändert.
+- [ ] SIN und Lebensstil erscheinen nur im Biographie-Tab; Repeating-Controls funktionieren dort weiterhin.
+- [ ] Notiz-Info erscheint nur bei Einträgen mit dem gemeinsamen Notizfeld und zeigt dessen tatsächlichen Inhalt.
+
 ## Noch folgende Epics
 
-Die Testfälle für Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.
+Die Testfälle für Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.

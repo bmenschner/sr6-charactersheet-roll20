@@ -37,7 +37,7 @@ Wichtige große Bereiche:
 - Ausrüstung/Cyberware/Bioware: `src/html/partials/tabs/ausruestung/sections/01-03`
 - SIN/Lebensstil/Connections: `src/html/partials/tabs/biographie/sections/02-04`
 
-`src/html/partials/tabs/ausruestung/sections/04-sin.html` und `05-lebensstil.html` sind vorhanden, aber aktuell nicht über `ausruestung/kernwerte.html` eingebunden. Die aktiven Varianten liegen im Biographie-Tab.
+SIN und Lebensstil liegen ausschließlich im Biographie-Tab. Frühere, nicht eingebundene Doppel-Partials unter Ausrüstung wurden entfernt; persistente Repeating-Namen blieben unverändert.
 
 ## CSS
 
@@ -66,6 +66,8 @@ Neue Styles zuerst einem vorhandenen gemeinsamen Pattern zuordnen. Tab-CSS ist f
 | Magie | `src/workers/domains/magic/calculation.js` |
 | Matrix | `src/workers/domains/matrix/calculation.js` |
 | Rigging | `src/workers/domains/rigging/calculation.js` |
+| Ausrüstung | `src/workers/domains/equipment/calculation.js` |
+| Biographie/SIN | `src/workers/domains/biography/calculation.js` |
 
 Zentrale Worker-Dateien:
 
@@ -99,7 +101,8 @@ Fachliche Roll-Definitionen:
 - Magie: `src/workers/domains/magic/rolls.js`
 - Matrix: `src/workers/domains/matrix/rolls.js`
 - Rigging: `src/workers/domains/rigging/rolls.js`
-- Ausrüstung: `definitions/equipment-rolls.js`, `equipment.js`
+- Ausrüstung: `src/workers/domains/equipment/rolls.js`
+- Biographie/SIN: `src/workers/domains/biography/rolls.js`
 - gemeinsame Builder/Popupfelder: `definitions/builders.js`, `popup-fields.js`, `popup-options.js`, `shared.js`
 - Validierung: `definitions/validation.js`
 

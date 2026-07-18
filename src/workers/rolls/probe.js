@@ -1506,8 +1506,12 @@ function runEquipmentProbeFromContext(context, lookupAttr, resolvedFields, popup
   const sourceValue = sourceOption ? parseNumber(lookupAttr(sourceOption.attr)) : 0;
   const rating = parseNumber((resolvedFields && resolvedFields.Stufe) || lookupAttr(context.poolAttribute));
   const ratingMultiplier = `${((popupState.selectedValues || {}).equipment_rating_x2) || ""}`.trim() === "1" ? 2 : 1;
-  const ratingValue = rating * ratingMultiplier;
-  const poolBasisOverride = sourceValue + ratingValue;
+  const calculation = usesEquipmentSource
+    ? calculateEquipmentProbe(sourceValue, rating, ratingMultiplier)
+    : calculateSinVerificationPool(rating);
+  const ratingComponent = calculation.components.find((component) => component.id === "equipment.rating" || component.id === "sin.rating");
+  const ratingValue = ratingComponent ? ratingComponent.value : rating;
+  const poolBasisOverride = calculation.total;
   const edgeOptions = resolveEdgeBoostOptions(popupState, lookupAttr);
   const rollOnlyPoolModifier = getRollOnlyPoolModifier(context, lookupAttr);
   const computation = buildProbeComputation(

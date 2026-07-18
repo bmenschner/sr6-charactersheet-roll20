@@ -12,13 +12,13 @@
 // BEGIN BLOCK: Worker Includes (rolls)
 <!-- @include ./rolls/definitions/shared.js -->
 <!-- @include ./rolls/definitions/popup-options.js -->
-<!-- @include ./rolls/definitions/equipment.js -->
 <!-- @include ./rolls/definitions/popup-fields.js -->
 <!-- @include ./rolls/definitions/builders.js -->
 <!-- @include ./rolls/definitions/core.js -->
 <!-- @include ./domains/attributes/rolls.js -->
 <!-- @include ./domains/skills/rolls.js -->
-<!-- @include ./rolls/definitions/equipment-rolls.js -->
+<!-- @include ./domains/equipment/rolls.js -->
+<!-- @include ./domains/biography/rolls.js -->
 <!-- @include ./domains/magic/rolls.js -->
 <!-- @include ./domains/matrix/rolls.js -->
 <!-- @include ./domains/rigging/rolls.js -->
@@ -45,6 +45,8 @@
 <!-- @include ./domains/magic/calculation.js -->
 <!-- @include ./domains/matrix/calculation.js -->
 <!-- @include ./domains/rigging/calculation.js -->
+<!-- @include ./domains/equipment/calculation.js -->
+<!-- @include ./domains/biography/calculation.js -->
 // END BLOCK: Worker Includes (compute)
 
 // BEGIN BLOCK: Worker Includes (ui)
