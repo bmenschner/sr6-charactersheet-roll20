@@ -1,4 +1,4 @@
-// BEGIN MODULE: workers/compute/matrix
+// BEGIN MODULE: workers/domains/matrix/calculation
 function appendMatrixRequestKeys(requestKeys) {
   requestKeys.push("sr6_matrix_modus");
   requestKeys.push("sr6_initiative_physisch_w6");
@@ -146,4 +146,4 @@ function computeMatrixTotals(values, totals, skillTotals, updates) {
     updates[defenseTotalKey] = resolveMatrixActionComponentTotal(defenseComponent, effectiveValues, totals, skillTotals);
   });
 }
-// END MODULE: workers/compute/matrix
+// END MODULE: workers/domains/matrix/calculation

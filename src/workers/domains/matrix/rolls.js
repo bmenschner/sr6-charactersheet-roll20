@@ -1,4 +1,4 @@
-// BEGIN MODULE: workers/rolls/definitions/matrix.js
+// BEGIN MODULE: workers/domains/matrix/rolls
 // Roll-Definitionen fuer Matrix-Kernwerte und Matrixhandlungen mit getrennter Probe und Verteidigung.
 const SR6_ROLL_DEFINITIONS_MATRIX = [
 {
@@ -127,4 +127,4 @@ const SR6_ROLL_DEFINITIONS_MATRIX = [
     }),
   },
 ];
-// END MODULE: workers/rolls/definitions/matrix.js
+// END MODULE: workers/domains/matrix/rolls

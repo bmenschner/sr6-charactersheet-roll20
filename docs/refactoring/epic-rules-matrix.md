@@ -1,5 +1,7 @@
 # Epic: Rules Refactoring Matrix
 
+Status: Kernberechnung umgesetzt; vollständige Handlungskatalog-Prüfung in Roll20 ausstehend.
+
 ## Ziel
 
 Persona-Kernwerte, Matrixhandlungen, Verteidigung, Schaden, Geräte, Programme und Initiative gegen Grundregelwerk und `Auswurfschock` prüfen.
@@ -35,3 +37,15 @@ Persona-Kernwerte, Matrixhandlungen, Verteidigung, Schaden, Geräte, Programme u
 - Pool- und Verteidigungswert-Info zeigen alle verwendeten Komponenten genau einmal
 - Handlungszugriff und Sichtbarkeit verändern keine Berechnung
 - Matrix-Schadenswiderstand folgt der globalen Widerstandsregel
+
+## Umsetzung
+
+- Matrixberechnung und Roll-Definitionen liegen unter `src/workers/domains/matrix/`.
+- ASDF-Basiswerte und Modifikatoren werden vor Initiative, Vergleichswerten und Handlungen einmal zu effektiven Werten zusammengeführt.
+- Automatische Tests decken AR/VR-Quellen, Angriffswert, Verteidigungswert, Matrixverteidigung, beide Schadenswiderstände und eine Handlung mit wählbarer Verteidigung ab.
+- Der Test stellt außerdem sicher, dass jeder aktive Matrixhandlungsschlüssel eine Regeldefinition besitzt.
+- Matrix- und Biofeedback-Schadenswiderstand verwenden die globale Ausnahme vom Verletzungsmalus; Sichtbarkeit und Zugriff bleiben reine UI-Filter.
+
+## Offene Regelprüfung
+
+Der vollständige Katalog aus Grundregelwerk und `Auswurfschock` muss wegen handlungsspezifischer Sondertexte weiterhin in Roll20 zeilenweise geprüft werden. Die automatische Abdeckung bestätigt Vollständigkeit und Rechenstruktur, ersetzt aber nicht die fachliche Prüfung jedes Sonderfalls.

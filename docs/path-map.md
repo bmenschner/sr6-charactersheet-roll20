@@ -64,7 +64,7 @@ Neue Styles zuerst einem vorhandenen gemeinsamen Pattern zuordnen. Tab-CSS ist f
 | Zustandsmonitore | `src/workers/compute/header-monitor.js` |
 | Kampf | `src/workers/domains/combat/calculation.js` |
 | Magie | `src/workers/domains/magic/calculation.js` |
-| Matrix | `src/workers/compute/matrix.js` |
+| Matrix | `src/workers/domains/matrix/calculation.js` |
 | Rigging | `src/workers/compute/rigging.js` |
 
 Zentrale Worker-Dateien:
@@ -97,7 +97,7 @@ Fachliche Roll-Definitionen:
 - Fertigkeiten: `src/workers/domains/skills/rolls.js`
 - Kampf: `src/workers/domains/combat/rolls.js`
 - Magie: `src/workers/domains/magic/rolls.js`
-- Matrix: `definitions/matrix.js`
+- Matrix: `src/workers/domains/matrix/rolls.js`
 - Rigging: `definitions/rigging-rolls.js`, `rigging.js`
 - Ausrüstung: `definitions/equipment-rolls.js`, `equipment.js`
 - gemeinsame Builder/Popupfelder: `definitions/builders.js`, `popup-fields.js`, `popup-options.js`, `shared.js`

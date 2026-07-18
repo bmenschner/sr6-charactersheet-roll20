@@ -62,6 +62,21 @@ Statusmarkierungen:
 - [ ] Astrale Verteidigung: Logik + Intuition; astraler Schadenswiderstand: Willenskraft ohne Verletzungsmalus.
 - [ ] Zaubernotiz erscheint nur im Notiz-Infofenster.
 
+## Epic 5: Matrix
+
+- [ ] AR-Initiative entspricht physischer Initiative inklusive W6.
+- [ ] VR Kalt/Heiß: Basis = Intuition + Datenverarbeitung; W6 = 2/3 plus VR-Bonuswürfel.
+- [ ] Angriffswert = Angriff + Schleicher + Modifikator.
+- [ ] Verteidigungswert = Datenverarbeitung + Firewall + Modifikator; Info zeigt beide Werte genau einmal.
+- [ ] Matrix Verteidigung = Intuition + Firewall; Pool-Info enthält Attributs- und Firewallberechnung.
+- [ ] Matrix Schadenswiderstand = Firewall; Biofeedback = Willenskraft; beide ignorieren Verletzungsmalus.
+- [ ] Matrixhandlung `Ausstöpseln`: Probenwurf und separater Verteidigungswurf verwenden ihre jeweils angezeigte Formel.
+- [ ] Verteidigung `Firewall x2`: Multiplikator und Gesamtwert erscheinen genau einmal.
+- [ ] Handlung ohne Verteidigungsprobe: kein leerer Wert und kein Rollbutton.
+- [ ] Zugriff Gast/User/Admin und Sichtbarkeit ändern nur die Liste, nicht gespeicherte Formeln oder Pools.
+- [ ] Brillante Heuristik addiert Datenverarbeitung einmal und erscheint als Popup-Quelle.
+- [ ] Je eine legale, illegale, Grundregelwerk- und Auswurfschock-Handlung fachlich gegen Regeltext prüfen.
+
 ## Noch folgende Epics
 
-Die Testfälle für Matrix, Rigging, Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.
+Die Testfälle für Rigging, Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.

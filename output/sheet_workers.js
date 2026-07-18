@@ -1829,7 +1829,7 @@ const SR6_ROLL_DEFINITIONS_MAGIC = [
 ];
 // END MODULE: workers/domains/magic/rolls
 
-// BEGIN MODULE: workers/rolls/definitions/matrix.js
+// BEGIN MODULE: workers/domains/matrix/rolls
 // Roll-Definitionen fuer Matrix-Kernwerte und Matrixhandlungen mit getrennter Probe und Verteidigung.
 const SR6_ROLL_DEFINITIONS_MATRIX = [
 {
@@ -1958,7 +1958,7 @@ const SR6_ROLL_DEFINITIONS_MATRIX = [
     }),
   },
 ];
-// END MODULE: workers/rolls/definitions/matrix.js
+// END MODULE: workers/domains/matrix/rolls
 
 // BEGIN MODULE: workers/rolls/definitions/rigging-rolls.js
 // Roll-Definitionen fuer Rigging-Kernwerte und Fahrzeuge/Drohnen inklusive Fahrzeugwaffen.
@@ -8540,7 +8540,7 @@ function computeMagicDerived(values, totals, skillTotals, updates) {
 }
 // END MODULE: workers/domains/magic/calculation
 
-// BEGIN MODULE: workers/compute/matrix
+// BEGIN MODULE: workers/domains/matrix/calculation
 function appendMatrixRequestKeys(requestKeys) {
   requestKeys.push("sr6_matrix_modus");
   requestKeys.push("sr6_initiative_physisch_w6");
@@ -8688,7 +8688,7 @@ function computeMatrixTotals(values, totals, skillTotals, updates) {
     updates[defenseTotalKey] = resolveMatrixActionComponentTotal(defenseComponent, effectiveValues, totals, skillTotals);
   });
 }
-// END MODULE: workers/compute/matrix
+// END MODULE: workers/domains/matrix/calculation
 
 // BEGIN MODULE: workers/compute/rigging
 function appendRiggingRequestKeys(requestKeys) {
