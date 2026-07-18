@@ -18,6 +18,21 @@ Statusmarkierungen:
 - [ ] Rolltemplate-Debug `Ja`: Attributsberechnung erscheint vollständig und ohne doppelte Gruppe.
 - [ ] Initiative würfeln: weiterhin spezifische Initiative-Ausgabe, keine Änderung durch die ausgelagerten Attribut-Definitionen.
 
+## Epic 2: Core und Fertigkeiten
+
+- [ ] Fertigkeit mit Basis `3`, Modifikator `2` würfeln: Fertigkeitsberechnung zeigt `3 + 2 = 5` genau einmal.
+- [ ] Fertigkeitswurf mit Spezialisierung: Bonus `+2` wird genau einmal auf den Pool addiert.
+- [ ] Fertigkeitswurf mit Expertise: Bonus `+3` wird genau einmal auf den Pool addiert.
+- [ ] Sprachfertigkeit `Fortgeschritten (+2)`: Pool-Rechnung enthält den Sprachbonus `+2`.
+- [ ] Sprachfertigkeit `Experte (+3)`: Pool-Rechnung enthält den Sprachbonus `+3`.
+- [ ] Normale Probe bei Zustandsmodifikator `-2`: Pool wird um `2` reduziert und die Pool-Info nennt den Zustandsmodifikator.
+- [ ] Körperlicher Schadenswiderstand bei Zustandsmodifikator `-2`: Pool bleibt unverändert; keine Zustandsmodifikator-Zeile.
+- [ ] Astraler Schadenswiderstand bei Zustandsmodifikator `-2`: Pool bleibt unverändert.
+- [ ] Matrix- und Biofeedback-Schadenswiderstand bei Zustandsmodifikator `-2`: Pools bleiben unverändert.
+- [ ] Dieselben Matrix-/Biofeedback-Proben im Rigging-Tab: Pools bleiben unverändert.
+- [ ] Fahrzeugprobe `Schadenswiderstand` bei Zustandsmodifikator `-2`: Pool bleibt unverändert.
+- [ ] Popup-Modifikator, Edge-Poolbonus und `x2`: alle Additionen erfolgen vor dem Multiplikator.
+
 ## Noch folgende Epics
 
-Die Testfälle für Core/Fertigkeiten, Kampf, Magie, Matrix, Rigging, Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.
+Die Testfälle für Kampf, Magie, Matrix, Rigging, Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.

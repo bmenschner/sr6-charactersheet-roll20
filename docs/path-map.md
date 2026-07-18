@@ -60,7 +60,7 @@ Neue Styles zuerst einem vorhandenen gemeinsamen Pattern zuordnen. Tab-CSS ist f
 | Domäne | Persistente Berechnung |
 | --- | --- |
 | Attribute | `src/workers/domains/attributes/calculation.js` |
-| Fertigkeiten | `src/workers/compute/skills.js` |
+| Fertigkeiten | `src/workers/domains/skills/calculation.js` |
 | Zustandsmonitore | `src/workers/compute/header-monitor.js` |
 | Kampf | `src/workers/compute/combat.js` |
 | Magie | `src/workers/compute/magic.js` |
@@ -94,7 +94,7 @@ Fachliche Roll-Definitionen:
 
 - Attribute: `src/workers/domains/attributes/rolls.js`
 - Core/Fallback: `definitions/core.js`, `fallback.js`
-- Attribute/Fertigkeiten: `definitions/skills-rolls.js`, `skills.js`
+- Fertigkeiten: `src/workers/domains/skills/rolls.js`
 - Kampf: `definitions/combat.js`
 - Magie: `definitions/magic.js`
 - Matrix: `definitions/matrix.js`

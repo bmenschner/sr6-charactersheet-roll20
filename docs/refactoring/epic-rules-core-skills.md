@@ -1,5 +1,7 @@
 # Epic: Regeln für Core, Attribute und Fertigkeiten
 
+Status: umgesetzt; Roll20-Sandbox-Prüfung ausstehend.
+
 ## Ziel
 
 Attribute, Fertigkeiten, Zustandsmodifikatoren und allgemeine Poolregeln vollständig gegen das Grundregelwerk prüfen und als Referenz für weitere Domänen stabilisieren.
@@ -31,3 +33,12 @@ Betroffen sind voraussichtlich körperliche, astrale, Matrix-, Biofeedback- und 
 - Schadenswiderstand ignoriert den allgemeinen Verletzungsmalus
 - Rolltemplate zeigt exakt die tatsächlich verwendeten Komponenten
 - bestehende `attr_*`-Felder bleiben kompatibel
+
+## Umsetzung
+
+- Fertigkeitsberechnung und Roll-Definitionen liegen unter `src/workers/domains/skills/`.
+- Basis, Modifikator und Legacy-Gesamtwert verwenden denselben Calculation-Vertrag wie Attribute.
+- Schadenswiderstand ist als `damage_resistance` klassifiziert und ignoriert den globalen Zustandsmodifikator.
+- Körperliche, astrale, Matrix-, Biofeedback- und Rigging-Matrix-Schadenswiderstände verwenden dieselbe Kategorie.
+- Die dynamische Fahrzeugprobe behandelt die Auswahl `damage_resistance` ebenfalls als Schadenswiderstand.
+- Automatische Regressionstests decken Skill-Summen, Legacy-Fallback, Sprachbonus, Modifikatorreihenfolge und die Zustandsmodifikator-Ausnahme ab.

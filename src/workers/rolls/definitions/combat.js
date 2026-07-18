@@ -89,6 +89,7 @@ const SR6_ROLL_DEFINITIONS_COMBAT = [
 {
     id: "physical_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_schadenswiderstand_physisch_",
       primaryContextLabel: "Schadenswiderstand (Physisch)",
       comparisonContextLabel: "Verteidigungswert",
@@ -109,6 +110,7 @@ const SR6_ROLL_DEFINITIONS_COMBAT = [
 {
     id: "general_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_schadenswiderstand_",
       primaryContextLabel: "Schadenswiderstand",
       comparisonContextLabel: "Verteidigungswert",

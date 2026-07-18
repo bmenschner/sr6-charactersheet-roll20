@@ -131,10 +131,12 @@ function resolveRollAttributeTotal(attributeKey, lookupAttr) {
 function resolveRollSkillTotal(skillKey, lookupAttr) {
   const base = lookupAttr(`sr6_skill_${skillKey}_grundwert`);
   const modifier = lookupAttr(`sr6_skill_${skillKey}_modifikator`);
-  if (`${base}`.trim() !== "" || `${modifier}`.trim() !== "") {
-    return parseNumber(base) + parseNumber(modifier);
-  }
-  return parseNumber(lookupAttr(`sr6_skill_${skillKey}_gesamtwert`));
+  return calculateSkillValue(
+    skillKey,
+    base,
+    modifier,
+    lookupAttr(`sr6_skill_${skillKey}_gesamtwert`)
+  ).total;
 }
 
 const SR6_ATTRIBUTE_DETAIL_KEYS = {
@@ -273,13 +275,25 @@ function appendSkillDetailRows(rows, lookupAttr, skillKey, labelPrefix = "Fertig
   if (!skillKey) return;
   const base = lookupAttr(`sr6_skill_${skillKey}_grundwert`);
   const modifier = lookupAttr(`sr6_skill_${skillKey}_modifikator`);
-  const total = resolveRollSkillTotal(skillKey, lookupAttr);
-  const rowOptions = { poolComponent: !!options.poolComponent };
+  const calculation = calculateSkillValue(
+    skillKey,
+    base,
+    modifier,
+    lookupAttr(`sr6_skill_${skillKey}_gesamtwert`)
+  );
 
   appendRowIfMissing(rows, "Fertigkeit", getSkillDetailLabel(skillKey));
-  appendRowIfMissing(rows, `${labelPrefix} Basis`, `${parseNumber(base)}`, rowOptions);
-  appendRowIfMissing(rows, `${labelPrefix} Modifikator`, `${parseNumber(modifier)}`, rowOptions);
-  appendRowIfMissing(rows, `${labelPrefix} Gesamtwert`, `${total}`);
+  buildSr6CalculationTraceRows(calculation, {
+    labelPrefix: labelPrefix,
+    groupKey: "skill",
+  }).forEach((row) => {
+    appendRowIfMissing(rows, row.label, row.value, {
+      poolComponent: !!options.poolComponent && row.poolComponent,
+      groupKey: row.groupKey,
+      componentId: row.componentId,
+      source: row.source,
+    });
+  });
 }
 
 function appendFormulaAttributeDetailRows(rows, lookupAttr, formula) {
@@ -1709,7 +1723,8 @@ function runRiggingVehicleProbeFromContext(context, lookupAttr, resolvedFields, 
     rollOnlyPoolModifier,
     1,
     probe.value,
-    edgeOptions
+    edgeOptions,
+    { rollCategory: probeKey === "damage_resistance" ? "damage_resistance" : "rigging_vehicle" }
   );
   const glitchText = computation.isCriticalGlitch ? "!! Kritischer Patzer !!" : "!! Patzer !!";
   const erfolgeValue = computation.isGlitch ? glitchText : `${computation.successCount}`;
@@ -2053,7 +2068,8 @@ function runSuccessProbeFromContext(rawTemplate, repeatingRowPrefix, popupState 
       rollOnlyPoolModifier,
       poolMultiplier,
       poolBasisOverride,
-      edgeOptions
+      edgeOptions,
+      { rollCategory: context.definition && context.definition.rollCategory }
     );
 
     if (meleeAttributeOverride) {

@@ -914,153 +914,6 @@ const SR6_RIGGING_VEHICLE_ROLL_ATTRIBUTES = [
 ];
 // END MODULE: workers/rolls/definitions/rigging.js
 
-// BEGIN MODULE: workers/rolls/definitions/skills.js
-// Regelwerksnahe Attributzuordnung fuer Aktionsfertigkeiten: Standardattribut und alternative Popup-Auswahl.
-const SR6_SKILL_ATTRIBUTE_CONFIGS = {
-  astral: {
-    optionSet: "skill_attr_intuition_willenskraft",
-    defaultValue: "Intuition",
-    options: [
-      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
-      { value: "Willenskraft", attr: "sr6_attr_willenskraft_gesamtwert" },
-    ],
-  },
-  athletik: {
-    optionSet: "skill_attr_geschicklichkeit_staerke",
-    defaultValue: "Geschicklichkeit",
-    options: [
-      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
-      { value: "Stärke", attr: "sr6_attr_staerke_gesamtwert" },
-    ],
-  },
-  beschwoeren: {
-    optionSet: "skill_attr_magie",
-    defaultValue: "Magie",
-    options: [
-      { value: "Magie", attr: "sr6_attr_magie_resonanz_gesamtwert" },
-    ],
-  },
-  biotech: {
-    optionSet: "skill_attr_logik_intuition",
-    defaultValue: "Logik",
-    options: [
-      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
-      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
-    ],
-  },
-  cracken: {
-    optionSet: "skill_attr_logik",
-    defaultValue: "Logik",
-    options: [
-      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
-    ],
-  },
-  einfluss: {
-    optionSet: "skill_attr_charisma_logik",
-    defaultValue: "Charisma",
-    options: [
-      { value: "Charisma", attr: "sr6_attr_charisma_gesamtwert" },
-      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
-    ],
-  },
-  elektronik: {
-    optionSet: "skill_attr_logik_intuition",
-    defaultValue: "Logik",
-    options: [
-      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
-      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
-    ],
-  },
-  exotische_waffen: {
-    optionSet: "skill_attr_geschicklichkeit",
-    defaultValue: "Geschicklichkeit",
-    options: [
-      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
-    ],
-  },
-  feuerwaffen: {
-    optionSet: "skill_attr_geschicklichkeit",
-    defaultValue: "Geschicklichkeit",
-    options: [
-      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
-    ],
-  },
-  heimlichkeit: {
-    optionSet: "skill_attr_geschicklichkeit",
-    defaultValue: "Geschicklichkeit",
-    options: [
-      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
-    ],
-  },
-  hexerei: {
-    optionSet: "skill_attr_magie",
-    defaultValue: "Magie",
-    options: [
-      { value: "Magie", attr: "sr6_attr_magie_resonanz_gesamtwert" },
-    ],
-  },
-  mechanik: {
-    optionSet: "skill_attr_logik_geschicklichkeit_intuition",
-    defaultValue: "Logik",
-    options: [
-      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
-      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
-      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
-    ],
-  },
-  nahkampf: {
-    optionSet: "skill_attr_geschicklichkeit",
-    defaultValue: "Geschicklichkeit",
-    options: [
-      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
-    ],
-  },
-  natur: {
-    optionSet: "skill_attr_intuition",
-    defaultValue: "Intuition",
-    options: [
-      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
-    ],
-  },
-  steuern: {
-    optionSet: "skill_attr_reaktion",
-    defaultValue: "Reaktion",
-    options: [
-      { value: "Reaktion", attr: "sr6_attr_reaktion_gesamtwert" },
-    ],
-  },
-  tasken: {
-    optionSet: "skill_attr_resonanz",
-    defaultValue: "Resonanz",
-    options: [
-      { value: "Resonanz", attr: "sr6_attr_magie_resonanz_gesamtwert" },
-    ],
-  },
-  ueberreden: {
-    optionSet: "skill_attr_charisma",
-    defaultValue: "Charisma",
-    options: [
-      { value: "Charisma", attr: "sr6_attr_charisma_gesamtwert" },
-    ],
-  },
-  verzaubern: {
-    optionSet: "skill_attr_magie",
-    defaultValue: "Magie",
-    options: [
-      { value: "Magie", attr: "sr6_attr_magie_resonanz_gesamtwert" },
-    ],
-  },
-  wahrnehmung: {
-    optionSet: "skill_attr_intuition_logik",
-    defaultValue: "Intuition",
-    options: [
-      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
-      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
-    ],
-  },
-};
-// END MODULE: workers/rolls/definitions/skills.js
-
 // BEGIN MODULE: workers/rolls/definitions/popup-fields.js
 // Gemeinsame Popup-Feldgruppen, die von mehreren Roll-Definitionen wiederverwendet werden.
 const SR6_DEFAULT_POPUP_FIELDS = [
@@ -1583,6 +1436,7 @@ const SR6_SKILL_PROBE_POPUP_FIELDS = createSkillProbePopupFields();
 function createDefenseProbeDefinition(config) {
   return {
     probeModel: "defense_probe",
+    rollCategory: config.rollCategory || "defense",
     matchField: config.matchField === undefined ? "Wert" : config.matchField,
     matchPoolPrefix: config.matchPoolPrefix,
     titleMode: config.titleMode || "pool-prefix",
@@ -1675,17 +1529,160 @@ const SR6_ROLL_DEFINITIONS_ATTRIBUTES = [
 ];
 // END MODULE: workers/domains/attributes/rolls
 
-// BEGIN MODULE: workers/rolls/definitions/skills-rolls.js
-// Roll-Definitionen fuer Fertigkeiten, Wissens-/Sprachfelder, Talentsofts und Wissens-/Sprachsofts.
+// BEGIN MODULE: workers/domains/skills/rolls
+// Regelwerksnahe Attributzuordnung fuer Aktionsfertigkeiten: Standardattribut und alternative Popup-Auswahl.
+const SR6_SKILL_ATTRIBUTE_CONFIGS = {
+  astral: {
+    optionSet: "skill_attr_intuition_willenskraft",
+    defaultValue: "Intuition",
+    options: [
+      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
+      { value: "Willenskraft", attr: "sr6_attr_willenskraft_gesamtwert" },
+    ],
+  },
+  athletik: {
+    optionSet: "skill_attr_geschicklichkeit_staerke",
+    defaultValue: "Geschicklichkeit",
+    options: [
+      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
+      { value: "Stärke", attr: "sr6_attr_staerke_gesamtwert" },
+    ],
+  },
+  beschwoeren: {
+    optionSet: "skill_attr_magie",
+    defaultValue: "Magie",
+    options: [
+      { value: "Magie", attr: "sr6_attr_magie_resonanz_gesamtwert" },
+    ],
+  },
+  biotech: {
+    optionSet: "skill_attr_logik_intuition",
+    defaultValue: "Logik",
+    options: [
+      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
+      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
+    ],
+  },
+  cracken: {
+    optionSet: "skill_attr_logik",
+    defaultValue: "Logik",
+    options: [
+      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
+    ],
+  },
+  einfluss: {
+    optionSet: "skill_attr_charisma_logik",
+    defaultValue: "Charisma",
+    options: [
+      { value: "Charisma", attr: "sr6_attr_charisma_gesamtwert" },
+      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
+    ],
+  },
+  elektronik: {
+    optionSet: "skill_attr_logik_intuition",
+    defaultValue: "Logik",
+    options: [
+      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
+      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
+    ],
+  },
+  exotische_waffen: {
+    optionSet: "skill_attr_geschicklichkeit",
+    defaultValue: "Geschicklichkeit",
+    options: [
+      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
+    ],
+  },
+  feuerwaffen: {
+    optionSet: "skill_attr_geschicklichkeit",
+    defaultValue: "Geschicklichkeit",
+    options: [
+      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
+    ],
+  },
+  heimlichkeit: {
+    optionSet: "skill_attr_geschicklichkeit",
+    defaultValue: "Geschicklichkeit",
+    options: [
+      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
+    ],
+  },
+  hexerei: {
+    optionSet: "skill_attr_magie",
+    defaultValue: "Magie",
+    options: [
+      { value: "Magie", attr: "sr6_attr_magie_resonanz_gesamtwert" },
+    ],
+  },
+  mechanik: {
+    optionSet: "skill_attr_logik_geschicklichkeit_intuition",
+    defaultValue: "Logik",
+    options: [
+      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
+      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
+      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
+    ],
+  },
+  nahkampf: {
+    optionSet: "skill_attr_geschicklichkeit",
+    defaultValue: "Geschicklichkeit",
+    options: [
+      { value: "Geschicklichkeit", attr: "sr6_attr_geschicklichkeit_gesamtwert" },
+    ],
+  },
+  natur: {
+    optionSet: "skill_attr_intuition",
+    defaultValue: "Intuition",
+    options: [
+      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
+    ],
+  },
+  steuern: {
+    optionSet: "skill_attr_reaktion",
+    defaultValue: "Reaktion",
+    options: [
+      { value: "Reaktion", attr: "sr6_attr_reaktion_gesamtwert" },
+    ],
+  },
+  tasken: {
+    optionSet: "skill_attr_resonanz",
+    defaultValue: "Resonanz",
+    options: [
+      { value: "Resonanz", attr: "sr6_attr_magie_resonanz_gesamtwert" },
+    ],
+  },
+  ueberreden: {
+    optionSet: "skill_attr_charisma",
+    defaultValue: "Charisma",
+    options: [
+      { value: "Charisma", attr: "sr6_attr_charisma_gesamtwert" },
+    ],
+  },
+  verzaubern: {
+    optionSet: "skill_attr_magie",
+    defaultValue: "Magie",
+    options: [
+      { value: "Magie", attr: "sr6_attr_magie_resonanz_gesamtwert" },
+    ],
+  },
+  wahrnehmung: {
+    optionSet: "skill_attr_intuition_logik",
+    defaultValue: "Intuition",
+    options: [
+      { value: "Intuition", attr: "sr6_attr_intuition_gesamtwert" },
+      { value: "Logik", attr: "sr6_attr_logik_gesamtwert" },
+    ],
+  },
+};
 const SR6_ROLL_DEFINITIONS_SKILLS = [
-{
+  {
     id: "knowledge_skill",
     ...createSkillProbeDefinition({
       matchPoolPrefix: "sr6_wissensfertigkeit_",
       titleFallback: "Wissensfertigkeiten",
     }),
   },
-{
+  {
     id: "language_skill",
     ...createSkillProbeDefinition({
       matchPoolPrefix: "sr6_sprachfertigkeit_",
@@ -1693,7 +1690,7 @@ const SR6_ROLL_DEFINITIONS_SKILLS = [
       titleFallback: "Sprachfertigkeiten",
     }),
   },
-{
+  {
     id: "talentsoft_skill",
     ...createSkillProbeDefinition({
       matchPoolPrefix: "sr6_talentsoft_",
@@ -1701,14 +1698,14 @@ const SR6_ROLL_DEFINITIONS_SKILLS = [
       titleFallback: "Talentsofts",
     }),
   },
-{
+  {
     id: "knowledge_language_soft_skill",
     ...createSkillProbeDefinition({
       matchPoolPrefix: "sr6_wissenssprachsoft_",
       titleFallback: "Wissens-/Sprachsofts",
     }),
   },
-...SR6_SKILLS.map((skillKey) => ({
+  ...SR6_SKILLS.map((skillKey) => ({
     id: `skill_${skillKey}`,
     ...createSkillProbeDefinition({
       matchPoolPrefix: `sr6_skill_${skillKey}_`,
@@ -1717,14 +1714,14 @@ const SR6_ROLL_DEFINITIONS_SKILLS = [
       titleFallback: "Fertigkeiten",
     }),
   })),
-{
+  {
     id: "generic_skill",
     ...createSkillProbeDefinition({
       titleFallback: "Fertigkeiten",
     }),
   },
 ];
-// END MODULE: workers/rolls/definitions/skills-rolls.js
+// END MODULE: workers/domains/skills/rolls
 
 // BEGIN MODULE: workers/rolls/definitions/equipment-rolls.js
 // Roll-Definitionen fuer Ausruestungs- und einfache Stufenproben.
@@ -1802,6 +1799,7 @@ const SR6_ROLL_DEFINITIONS_MAGIC = [
 {
     id: "astral_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchField: "",
       matchPoolPrefix: "sr6_magic_astraler_schadenswiderstand",
       primaryContextLabel: "Astraler Schadenswiderstand",
@@ -1890,6 +1888,7 @@ const SR6_ROLL_DEFINITIONS_MATRIX = [
 {
     id: "matrix_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_matrix_schadenswiderstand",
       primaryContextLabel: "Matrix Schadenswiderstand",
       comparisonContextLabel: "Verteidigungswert",
@@ -1901,6 +1900,7 @@ const SR6_ROLL_DEFINITIONS_MATRIX = [
 {
     id: "matrix_biofeedback_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_matrix_biofeedback_schadenswiderstand",
       primaryContextLabel: "Biofeedback Schadenswiderstand",
       comparisonContextLabel: "Verteidigungswert",
@@ -2015,6 +2015,7 @@ const SR6_ROLL_DEFINITIONS_RIGGING = [
 {
     id: "rigging_matrix_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_rigging_matrix_schadenswiderstand",
       primaryContextLabel: "Matrix Schadenswiderstand",
       comparisonContextLabel: "Verteidigungswert",
@@ -2026,6 +2027,7 @@ const SR6_ROLL_DEFINITIONS_RIGGING = [
 {
     id: "rigging_biofeedback_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_rigging_biofeedback_schadenswiderstand",
       primaryContextLabel: "Biofeedback Schadenswiderstand",
       comparisonContextLabel: "Verteidigungswert",
@@ -2128,6 +2130,7 @@ const SR6_ROLL_DEFINITIONS_COMBAT = [
 {
     id: "physical_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_schadenswiderstand_physisch_",
       primaryContextLabel: "Schadenswiderstand (Physisch)",
       comparisonContextLabel: "Verteidigungswert",
@@ -2148,6 +2151,7 @@ const SR6_ROLL_DEFINITIONS_COMBAT = [
 {
     id: "general_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_schadenswiderstand_",
       primaryContextLabel: "Schadenswiderstand",
       comparisonContextLabel: "Verteidigungswert",
@@ -4810,6 +4814,12 @@ function evaluateGlitch(diceResults, successCount) {
   return { isGlitch, isCriticalGlitch };
 }
 
+function resolveMonitorPoolModifier(lookupAttr, rollCategory) {
+  return rollCategory === "damage_resistance"
+    ? 0
+    : parseNumber(lookupAttr("sr6_monitor_pool_mod"));
+}
+
 function buildProbeComputation(
   lookupAttr,
   poolAttribute,
@@ -4817,13 +4827,14 @@ function buildProbeComputation(
   rollPoolMod = 0,
   poolMultiplier = 1,
   poolBasisOverride = null,
-  edgeOptions = {}
+  edgeOptions = {},
+  options = {}
 ) {
   const poolBasisRaw = poolBasisOverride === null
     ? parseNumber(lookupAttr(poolAttribute))
     : parseNumber(poolBasisOverride);
   const normalizedPoolMultiplier = Math.max(1, parseNumber(poolMultiplier) || 1);
-  const monitorPoolMod = parseNumber(lookupAttr("sr6_monitor_pool_mod"));
+  const monitorPoolMod = resolveMonitorPoolModifier(lookupAttr, options.rollCategory);
   const poolPopupMod = parseNumber(popupPoolMod);
   const poolRollMod = parseNumber(rollPoolMod);
   const edgePoolBonus = Math.max(0, parseNumber(edgeOptions && edgeOptions.poolBonus));
@@ -5035,10 +5046,12 @@ function resolveRollAttributeTotal(attributeKey, lookupAttr) {
 function resolveRollSkillTotal(skillKey, lookupAttr) {
   const base = lookupAttr(`sr6_skill_${skillKey}_grundwert`);
   const modifier = lookupAttr(`sr6_skill_${skillKey}_modifikator`);
-  if (`${base}`.trim() !== "" || `${modifier}`.trim() !== "") {
-    return parseNumber(base) + parseNumber(modifier);
-  }
-  return parseNumber(lookupAttr(`sr6_skill_${skillKey}_gesamtwert`));
+  return calculateSkillValue(
+    skillKey,
+    base,
+    modifier,
+    lookupAttr(`sr6_skill_${skillKey}_gesamtwert`)
+  ).total;
 }
 
 const SR6_ATTRIBUTE_DETAIL_KEYS = {
@@ -5177,13 +5190,25 @@ function appendSkillDetailRows(rows, lookupAttr, skillKey, labelPrefix = "Fertig
   if (!skillKey) return;
   const base = lookupAttr(`sr6_skill_${skillKey}_grundwert`);
   const modifier = lookupAttr(`sr6_skill_${skillKey}_modifikator`);
-  const total = resolveRollSkillTotal(skillKey, lookupAttr);
-  const rowOptions = { poolComponent: !!options.poolComponent };
+  const calculation = calculateSkillValue(
+    skillKey,
+    base,
+    modifier,
+    lookupAttr(`sr6_skill_${skillKey}_gesamtwert`)
+  );
 
   appendRowIfMissing(rows, "Fertigkeit", getSkillDetailLabel(skillKey));
-  appendRowIfMissing(rows, `${labelPrefix} Basis`, `${parseNumber(base)}`, rowOptions);
-  appendRowIfMissing(rows, `${labelPrefix} Modifikator`, `${parseNumber(modifier)}`, rowOptions);
-  appendRowIfMissing(rows, `${labelPrefix} Gesamtwert`, `${total}`);
+  buildSr6CalculationTraceRows(calculation, {
+    labelPrefix: labelPrefix,
+    groupKey: "skill",
+  }).forEach((row) => {
+    appendRowIfMissing(rows, row.label, row.value, {
+      poolComponent: !!options.poolComponent && row.poolComponent,
+      groupKey: row.groupKey,
+      componentId: row.componentId,
+      source: row.source,
+    });
+  });
 }
 
 function appendFormulaAttributeDetailRows(rows, lookupAttr, formula) {
@@ -6613,7 +6638,8 @@ function runRiggingVehicleProbeFromContext(context, lookupAttr, resolvedFields, 
     rollOnlyPoolModifier,
     1,
     probe.value,
-    edgeOptions
+    edgeOptions,
+    { rollCategory: probeKey === "damage_resistance" ? "damage_resistance" : "rigging_vehicle" }
   );
   const glitchText = computation.isCriticalGlitch ? "!! Kritischer Patzer !!" : "!! Patzer !!";
   const erfolgeValue = computation.isGlitch ? glitchText : `${computation.successCount}`;
@@ -6957,7 +6983,8 @@ function runSuccessProbeFromContext(rawTemplate, repeatingRowPrefix, popupState 
       rollOnlyPoolModifier,
       poolMultiplier,
       poolBasisOverride,
-      edgeOptions
+      edgeOptions,
+      { rollCategory: context.definition && context.definition.rollCategory }
     );
 
     if (meleeAttributeOverride) {
@@ -7592,7 +7619,34 @@ function computeAttributeTotals(values, updates, totals) {
 }
 // END MODULE: workers/domains/attributes/calculation
 
-// BEGIN MODULE: workers/compute/skills
+// BEGIN MODULE: workers/domains/skills/calculation
+function calculateSkillValue(skillName, baseValue, modifierValue, storedTotal) {
+  const hasExplicitComponents =
+    `${baseValue === undefined || baseValue === null ? "" : baseValue}`.trim() !== "" ||
+    `${modifierValue === undefined || modifierValue === null ? "" : modifierValue}`.trim() !== "";
+  const base = parseNumber(baseValue);
+  const modifier = parseNumber(modifierValue);
+  const components = hasExplicitComponents
+    ? [
+        createSr6CalculationComponent(`${skillName}.base`, "skill", "Basis", base),
+        createSr6CalculationComponent(`${skillName}.modifier`, "skill", "Modifikator", modifier),
+      ]
+    : [
+        createSr6CalculationComponent(
+          `${skillName}.stored-total`,
+          "skill",
+          "Gesamtwert",
+          storedTotal,
+          { source: "legacy-total" }
+        ),
+      ];
+
+  return createSr6CalculationResult(`skill.${skillName}`, components, {
+    total: hasExplicitComponents ? base + modifier : parseNumber(storedTotal),
+    context: { skill: skillName, hasExplicitComponents: hasExplicitComponents },
+  });
+}
+
 function appendSkillRequestKeys(requestKeys) {
   SR6_SKILLS.forEach((skillName) => {
     requestKeys.push(`sr6_skill_${skillName}_grundwert`);
@@ -7605,7 +7659,12 @@ function computeSkillTotals(values, updates, skillTotals) {
     const baseKey = `sr6_skill_${skillName}_grundwert`;
     const modifierKey = `sr6_skill_${skillName}_modifikator`;
     const totalKey = `sr6_skill_${skillName}_gesamtwert`;
-    const total = parseNumber(values[baseKey]) + parseNumber(values[modifierKey]);
+    const total = calculateSkillValue(
+      skillName,
+      values[baseKey],
+      values[modifierKey],
+      values[totalKey]
+    ).total;
 
     skillTotals[skillName] = total;
     updates[totalKey] = String(total);
@@ -7749,7 +7808,7 @@ function syncRepeatingSkillTotals(callback) {
     });
   });
 }
-// END MODULE: workers/compute/skills
+// END MODULE: workers/domains/skills/calculation
 
 // BEGIN MODULE: workers/compute/header-monitor
 function appendHeaderMonitorRequestKeys(requestKeys) {

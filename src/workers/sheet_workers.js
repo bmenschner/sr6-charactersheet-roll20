@@ -14,12 +14,11 @@
 <!-- @include ./rolls/definitions/popup-options.js -->
 <!-- @include ./rolls/definitions/equipment.js -->
 <!-- @include ./rolls/definitions/rigging.js -->
-<!-- @include ./rolls/definitions/skills.js -->
 <!-- @include ./rolls/definitions/popup-fields.js -->
 <!-- @include ./rolls/definitions/builders.js -->
 <!-- @include ./rolls/definitions/core.js -->
 <!-- @include ./domains/attributes/rolls.js -->
-<!-- @include ./rolls/definitions/skills-rolls.js -->
+<!-- @include ./domains/skills/rolls.js -->
 <!-- @include ./rolls/definitions/equipment-rolls.js -->
 <!-- @include ./rolls/definitions/magic.js -->
 <!-- @include ./rolls/definitions/matrix.js -->
@@ -41,7 +40,7 @@
 
 // BEGIN BLOCK: Worker Includes (compute)
 <!-- @include ./domains/attributes/calculation.js -->
-<!-- @include ./compute/skills.js -->
+<!-- @include ./domains/skills/calculation.js -->
 <!-- @include ./compute/header-monitor.js -->
 <!-- @include ./compute/combat.js -->
 <!-- @include ./compute/magic.js -->

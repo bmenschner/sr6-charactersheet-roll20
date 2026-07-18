@@ -87,6 +87,12 @@ function evaluateGlitch(diceResults, successCount) {
   return { isGlitch, isCriticalGlitch };
 }
 
+function resolveMonitorPoolModifier(lookupAttr, rollCategory) {
+  return rollCategory === "damage_resistance"
+    ? 0
+    : parseNumber(lookupAttr("sr6_monitor_pool_mod"));
+}
+
 function buildProbeComputation(
   lookupAttr,
   poolAttribute,
@@ -94,13 +100,14 @@ function buildProbeComputation(
   rollPoolMod = 0,
   poolMultiplier = 1,
   poolBasisOverride = null,
-  edgeOptions = {}
+  edgeOptions = {},
+  options = {}
 ) {
   const poolBasisRaw = poolBasisOverride === null
     ? parseNumber(lookupAttr(poolAttribute))
     : parseNumber(poolBasisOverride);
   const normalizedPoolMultiplier = Math.max(1, parseNumber(poolMultiplier) || 1);
-  const monitorPoolMod = parseNumber(lookupAttr("sr6_monitor_pool_mod"));
+  const monitorPoolMod = resolveMonitorPoolModifier(lookupAttr, options.rollCategory);
   const poolPopupMod = parseNumber(popupPoolMod);
   const poolRollMod = parseNumber(rollPoolMod);
   const edgePoolBonus = Math.max(0, parseNumber(edgeOptions && edgeOptions.poolBonus));

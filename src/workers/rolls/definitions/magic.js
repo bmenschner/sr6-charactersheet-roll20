@@ -43,6 +43,7 @@ const SR6_ROLL_DEFINITIONS_MAGIC = [
 {
     id: "astral_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchField: "",
       matchPoolPrefix: "sr6_magic_astraler_schadenswiderstand",
       primaryContextLabel: "Astraler Schadenswiderstand",

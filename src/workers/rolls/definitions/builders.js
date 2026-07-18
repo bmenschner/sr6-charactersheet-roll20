@@ -486,6 +486,7 @@ const SR6_SKILL_PROBE_POPUP_FIELDS = createSkillProbePopupFields();
 function createDefenseProbeDefinition(config) {
   return {
     probeModel: "defense_probe",
+    rollCategory: config.rollCategory || "defense",
     matchField: config.matchField === undefined ? "Wert" : config.matchField,
     matchPoolPrefix: config.matchPoolPrefix,
     titleMode: config.titleMode || "pool-prefix",

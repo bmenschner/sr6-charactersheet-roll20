@@ -1,4 +1,31 @@
-// BEGIN MODULE: workers/compute/skills
+// BEGIN MODULE: workers/domains/skills/calculation
+function calculateSkillValue(skillName, baseValue, modifierValue, storedTotal) {
+  const hasExplicitComponents =
+    `${baseValue === undefined || baseValue === null ? "" : baseValue}`.trim() !== "" ||
+    `${modifierValue === undefined || modifierValue === null ? "" : modifierValue}`.trim() !== "";
+  const base = parseNumber(baseValue);
+  const modifier = parseNumber(modifierValue);
+  const components = hasExplicitComponents
+    ? [
+        createSr6CalculationComponent(`${skillName}.base`, "skill", "Basis", base),
+        createSr6CalculationComponent(`${skillName}.modifier`, "skill", "Modifikator", modifier),
+      ]
+    : [
+        createSr6CalculationComponent(
+          `${skillName}.stored-total`,
+          "skill",
+          "Gesamtwert",
+          storedTotal,
+          { source: "legacy-total" }
+        ),
+      ];
+
+  return createSr6CalculationResult(`skill.${skillName}`, components, {
+    total: hasExplicitComponents ? base + modifier : parseNumber(storedTotal),
+    context: { skill: skillName, hasExplicitComponents: hasExplicitComponents },
+  });
+}
+
 function appendSkillRequestKeys(requestKeys) {
   SR6_SKILLS.forEach((skillName) => {
     requestKeys.push(`sr6_skill_${skillName}_grundwert`);
@@ -11,7 +38,12 @@ function computeSkillTotals(values, updates, skillTotals) {
     const baseKey = `sr6_skill_${skillName}_grundwert`;
     const modifierKey = `sr6_skill_${skillName}_modifikator`;
     const totalKey = `sr6_skill_${skillName}_gesamtwert`;
-    const total = parseNumber(values[baseKey]) + parseNumber(values[modifierKey]);
+    const total = calculateSkillValue(
+      skillName,
+      values[baseKey],
+      values[modifierKey],
+      values[totalKey]
+    ).total;
 
     skillTotals[skillName] = total;
     updates[totalKey] = String(total);
@@ -155,4 +187,4 @@ function syncRepeatingSkillTotals(callback) {
     });
   });
 }
-// END MODULE: workers/compute/skills
+// END MODULE: workers/domains/skills/calculation

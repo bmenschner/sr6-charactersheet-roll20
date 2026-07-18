@@ -53,6 +53,7 @@ const SR6_ROLL_DEFINITIONS_RIGGING = [
 {
     id: "rigging_matrix_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_rigging_matrix_schadenswiderstand",
       primaryContextLabel: "Matrix Schadenswiderstand",
       comparisonContextLabel: "Verteidigungswert",
@@ -64,6 +65,7 @@ const SR6_ROLL_DEFINITIONS_RIGGING = [
 {
     id: "rigging_biofeedback_damage_resistance",
     ...createDefenseProbeDefinition({
+      rollCategory: "damage_resistance",
       matchPoolPrefix: "sr6_rigging_biofeedback_schadenswiderstand",
       primaryContextLabel: "Biofeedback Schadenswiderstand",
       comparisonContextLabel: "Verteidigungswert",
