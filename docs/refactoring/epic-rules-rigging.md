@@ -1,5 +1,7 @@
 # Epic: Rules Refactoring Rigging
 
+Status: Kerndomäne umgesetzt; erweiterte Fahrzeugregeln aus `Vollgas` bleiben als Folgearbeit prüfbar.
+
 ## Ziel
 
 Das Rigging-Konzept vor weiteren Einzelfixes vollständig gegen Grundregelwerk und `Vollgas` abgleichen. Fahrzeuge, Drohnen, Modi, Autosofts, Riggerkontrolle und Schwellenwerte werden als zusammenhängende Domäne behandelt.
@@ -11,9 +13,15 @@ Das Rigging-Konzept vor weiteren Einzelfixes vollständig gegen Grundregelwerk u
 - Straße/Gelände-Handling, Fahrzeugzustand, Waffenwerte und Riggerkontrolle sind modelliert.
 - frühere Einzelreparaturen haben gezeigt, dass Agentenstufe, Autosofts und Modus nicht ohne Gesamtmodell geändert werden sollten.
 
-## Bestätigte Regel-Lücke
+## Behobene Regel-Lücke
 
-Die Rigging-Kernwerte berechnen VR-Initiative immer als `Intuition + Datenverarbeitung + 2W6/3W6`. Das entspricht der WiFi-Variante. Das Grundregelwerk nennt für kabelgebundenes Hineinspringen dagegen `Intuition + Intuition + 2W6/3W6`. Die UI besitzt aktuell keine Verbindungsart und kann beide Fälle daher nicht korrekt unterscheiden.
+Die Rigging-Kernwerte unterscheiden nun die Verbindung:
+
+- Kabel: `Intuition + Intuition + 2W6/3W6`
+- WiFi: `Intuition + Datenverarbeitung + 2W6/3W6`
+- AR: physische Initiative
+
+Das neue Feld `attr_sr6_rigging_verbindung` ist rein ergänzend; bestehende Rigging-Felder bleiben unverändert.
 
 ## Prüfungen
 
@@ -33,6 +41,18 @@ Die Rigging-Kernwerte berechnen VR-Initiative immer als `Intuition + Datenverarb
 - UI-Dropdown und Roll-Definition lesen dieselbe Tabelle
 - Berechnungsspur nennt Autosoft, Attribut/Fahrzeugwert und Modus getrennt
 - Fahrzeugkontext nicht als Poolbestandteil markieren
+
+## Umsetzung
+
+- Berechnung und Roll-Definition liegen unter `src/workers/domains/rigging/`.
+- Sheet-Synchronisierung und Rollausgabe verwenden dieselbe Funktion für Fahrzeugwerte und denselben Probe-Modus-Resolver.
+- Autonome und Agenten-Proben ignorieren den Verletzungsmalus des Charakters; manuelle, Remote- und hineingesprungene Proben behalten ihn.
+- Der Riggerkontrolle-Bonus gilt nur hineingesprungen; Handling zeigt zusätzlich die Schwellenwertsenkung.
+- Automatische Tests decken Initiative, Fahrzeugattribute, Handling, alle autonomen Standardproben, Vergleichswerte, Zustandsmonitor und Zustandsmodifikator-Grenzen ab.
+
+## Offene Regelprüfung
+
+Die Zusatzregeln und Manöver aus `Vollgas` werden nicht automatisch aus dem Regeltext erzeugt. Programme, Zubehör und einzelne Manöver müssen in Roll20 weiterhin fachlich gegen ihren jeweiligen Regelabschnitt geprüft werden.
 
 ## Akzeptanz
 

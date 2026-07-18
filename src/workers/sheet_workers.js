@@ -13,7 +13,6 @@
 <!-- @include ./rolls/definitions/shared.js -->
 <!-- @include ./rolls/definitions/popup-options.js -->
 <!-- @include ./rolls/definitions/equipment.js -->
-<!-- @include ./rolls/definitions/rigging.js -->
 <!-- @include ./rolls/definitions/popup-fields.js -->
 <!-- @include ./rolls/definitions/builders.js -->
 <!-- @include ./rolls/definitions/core.js -->
@@ -22,7 +21,7 @@
 <!-- @include ./rolls/definitions/equipment-rolls.js -->
 <!-- @include ./domains/magic/rolls.js -->
 <!-- @include ./domains/matrix/rolls.js -->
-<!-- @include ./rolls/definitions/rigging-rolls.js -->
+<!-- @include ./domains/rigging/rolls.js -->
 <!-- @include ./domains/combat/rolls.js -->
 <!-- @include ./rolls/definitions/fallback.js -->
 <!-- @include ./rolls/definitions/validation.js -->
@@ -45,7 +44,7 @@
 <!-- @include ./domains/combat/calculation.js -->
 <!-- @include ./domains/magic/calculation.js -->
 <!-- @include ./domains/matrix/calculation.js -->
-<!-- @include ./compute/rigging.js -->
+<!-- @include ./domains/rigging/calculation.js -->
 // END BLOCK: Worker Includes (compute)
 
 // BEGIN BLOCK: Worker Includes (ui)

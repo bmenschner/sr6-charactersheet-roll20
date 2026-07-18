@@ -1,6 +1,7 @@
-// BEGIN MODULE: workers/compute/rigging
+// BEGIN MODULE: workers/domains/rigging/calculation
 function appendRiggingRequestKeys(requestKeys) {
   requestKeys.push("sr6_rigging_modus");
+  requestKeys.push("sr6_rigging_verbindung");
   requestKeys.push("sr6_initiative_physisch_w6");
   requestKeys.push("sr6_rigging_angriff");
   requestKeys.push("sr6_rigging_schleicher");
@@ -22,34 +23,39 @@ const SR6_RIGGING_VEHICLE_PROBE_LABELS = {
   damage_resistance: "Schadenswiderstand",
 };
 
-function resolveRiggingInitiativeMode(mode) {
+function resolveRiggingInitiativeMode(mode, connection) {
   if (mode === "VR Heiss") {
-    return { basisSource: "matrix", w6: 3 };
+    return { basisSource: connection === "WiFi" ? "matrix" : "intuition", w6: 3 };
   }
 
   if (mode === "VR Kalt") {
-    return { basisSource: "matrix", w6: 2 };
+    return { basisSource: connection === "WiFi" ? "matrix" : "intuition", w6: 2 };
   }
 
   return { basisSource: "physical", w6: 1 };
 }
 
 function computeRiggingDerived(values, totals, _skillTotals, updates) {
-  const riggingInitiativeMode = resolveRiggingInitiativeMode(values.sr6_rigging_modus);
+  const riggingInitiativeMode = resolveRiggingInitiativeMode(
+    values.sr6_rigging_modus,
+    values.sr6_rigging_verbindung
+  );
   const riggingAttack = parseNumber(values.sr6_rigging_angriff);
   const riggingSleaze = parseNumber(values.sr6_rigging_schleicher);
   const riggingDataProcessing = parseNumber(values.sr6_rigging_datenverarbeitung);
   const riggingFirewall = parseNumber(values.sr6_rigging_firewall);
-  const riggingInitiativeIsVr = riggingInitiativeMode.basisSource === "matrix";
+  const riggingInitiativeIsVr = riggingInitiativeMode.basisSource !== "physical";
   const riggingInitiativeBasisMod = riggingInitiativeIsVr
     ? parseNumber(values.sr6_rigging_initiative_modifikator)
     : 0;
   const riggingInitiativeW6Mod = riggingInitiativeIsVr
     ? parseNumber(values.sr6_rigging_initiative_w6_modifikator)
     : 0;
-  const riggingBasis = riggingInitiativeIsVr
-    ? (totals.intuition || 0) + riggingDataProcessing + riggingInitiativeBasisMod
-    : (totals.reaktion || 0) + (totals.intuition || 0);
+  const riggingBasis = riggingInitiativeMode.basisSource === "intuition"
+    ? ((totals.intuition || 0) * 2) + riggingInitiativeBasisMod
+    : riggingInitiativeMode.basisSource === "matrix"
+      ? (totals.intuition || 0) + riggingDataProcessing + riggingInitiativeBasisMod
+      : (totals.reaktion || 0) + (totals.intuition || 0);
   const riggingInitiativeW6 = riggingInitiativeIsVr
     ? riggingInitiativeMode.w6 + riggingInitiativeW6Mod
     : parseNumber(values.sr6_initiative_physisch_w6) || riggingInitiativeMode.w6;
@@ -231,18 +237,18 @@ function resolveRiggingVehicleHandlingEnvironment(environment) {
   return `${environment || ""}`.trim() === "Gelände" ? "Gelände" : "Straße";
 }
 
-function getRiggingVehicleModifiedValue(values, rowPrefix, key) {
-  return parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_${key}`]) +
-    parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_${key}_modifikator`]);
+function getRiggingVehicleModifiedValue(lookupAttr, key) {
+  return parseNumber(lookupAttr(`sr6_rigging_fahrzeug_${key}`)) +
+    parseNumber(lookupAttr(`sr6_rigging_fahrzeug_${key}_modifikator`));
 }
 
-function getRiggingVehicleHandlingDetail(values, rowPrefix) {
+function getRiggingVehicleHandlingDetail(lookupAttr) {
   const environment = resolveRiggingVehicleHandlingEnvironment(
-    values[`${rowPrefix}_sr6_rigging_fahrzeug_handling_umgebung`]
+    lookupAttr("sr6_rigging_fahrzeug_handling_umgebung")
   );
-  const street = parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_handling`]);
-  const terrain = parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_handling_gelaende`]);
-  const modifier = parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_handling_modifikator`]);
+  const street = parseNumber(lookupAttr("sr6_rigging_fahrzeug_handling"));
+  const terrain = parseNumber(lookupAttr("sr6_rigging_fahrzeug_handling_gelaende"));
+  const modifier = parseNumber(lookupAttr("sr6_rigging_fahrzeug_handling_modifikator"));
   const selectedBase = environment === "Gelände" ? terrain : street;
 
   return {
@@ -255,41 +261,50 @@ function getRiggingVehicleHandlingDetail(values, rowPrefix) {
   };
 }
 
-function buildRiggingVehicleData(values, rowPrefix) {
-  const handlingDetail = getRiggingVehicleHandlingDetail(values, rowPrefix);
+function buildRiggingVehicleDataFromLookup(lookupAttr) {
+  const handlingDetail = getRiggingVehicleHandlingDetail(lookupAttr);
 
   return {
-    reaktion: parseNumber(values.sr6_attr_reaktion_gesamtwert),
-    geschicklichkeit: parseNumber(values.sr6_attr_geschicklichkeit_gesamtwert),
-    intuition: parseNumber(values.sr6_attr_intuition_gesamtwert),
-    logik: parseNumber(values.sr6_attr_logik_gesamtwert),
-    steuern: parseNumber(values.sr6_skill_steuern_gesamtwert),
-    mechanik: parseNumber(values.sr6_skill_mechanik_gesamtwert),
-    mechanikSpezialisierung: values.sr6_skill_mechanik_spezialisierung,
-    mechanikExpertise: values.sr6_skill_mechanik_expertise,
-    heimlichkeit: parseNumber(values.sr6_skill_heimlichkeit_gesamtwert),
-    wahrnehmung: parseNumber(values.sr6_skill_wahrnehmung_gesamtwert),
+    reaktion: parseNumber(lookupAttr("sr6_attr_reaktion_gesamtwert")),
+    geschicklichkeit: parseNumber(lookupAttr("sr6_attr_geschicklichkeit_gesamtwert")),
+    intuition: parseNumber(lookupAttr("sr6_attr_intuition_gesamtwert")),
+    logik: parseNumber(lookupAttr("sr6_attr_logik_gesamtwert")),
+    steuern: parseNumber(lookupAttr("sr6_skill_steuern_gesamtwert")),
+    mechanik: parseNumber(lookupAttr("sr6_skill_mechanik_gesamtwert")),
+    mechanikSpezialisierung: lookupAttr("sr6_skill_mechanik_spezialisierung"),
+    mechanikExpertise: lookupAttr("sr6_skill_mechanik_expertise"),
+    heimlichkeit: parseNumber(lookupAttr("sr6_skill_heimlichkeit_gesamtwert")),
+    wahrnehmung: parseNumber(lookupAttr("sr6_skill_wahrnehmung_gesamtwert")),
     handling: handlingDetail.total,
     handlingStrasse: handlingDetail.street + handlingDetail.modifier,
     handlingGelaende: handlingDetail.terrain + handlingDetail.modifier,
     handlingModifikator: handlingDetail.modifier,
     handlingUmgebung: handlingDetail.environment,
     handlingSchwellenwert: handlingDetail.total,
-    beschleunigung: getRiggingVehicleModifiedValue(values, rowPrefix, "beschleunigung"),
-    intervall: getRiggingVehicleModifiedValue(values, rowPrefix, "intervall"),
-    geschwindigkeit: getRiggingVehicleModifiedValue(values, rowPrefix, "geschwindigkeit"),
-    rumpf: getRiggingVehicleModifiedValue(values, rowPrefix, "rumpf"),
-    panzerung: getRiggingVehicleModifiedValue(values, rowPrefix, "panzerung"),
-    pilot: getRiggingVehicleModifiedValue(values, rowPrefix, "pilot"),
-    sensor: getRiggingVehicleModifiedValue(values, rowPrefix, "sensor"),
-    agentenstufe: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_agentenstufe`]),
-    riggerkontrolle: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_riggerkontrolle`]),
-    manoevrieren: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_manoevrieren`]),
-    zielerfassung: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_zielerfassung`]),
-    ausweichen: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_ausweichen`]),
-    stealth: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_stealth`]),
-    clearsight: parseNumber(values[`${rowPrefix}_sr6_rigging_fahrzeug_clearsight`]),
+    beschleunigung: getRiggingVehicleModifiedValue(lookupAttr, "beschleunigung"),
+    intervall: getRiggingVehicleModifiedValue(lookupAttr, "intervall"),
+    geschwindigkeit: getRiggingVehicleModifiedValue(lookupAttr, "geschwindigkeit"),
+    rumpf: getRiggingVehicleModifiedValue(lookupAttr, "rumpf"),
+    panzerung: getRiggingVehicleModifiedValue(lookupAttr, "panzerung"),
+    pilot: getRiggingVehicleModifiedValue(lookupAttr, "pilot"),
+    sensor: getRiggingVehicleModifiedValue(lookupAttr, "sensor"),
+    agentenstufe: parseNumber(lookupAttr("sr6_rigging_fahrzeug_agentenstufe")),
+    riggerkontrolle: parseNumber(lookupAttr("sr6_rigging_fahrzeug_riggerkontrolle")),
+    manoevrieren: parseNumber(lookupAttr("sr6_rigging_fahrzeug_manoevrieren")),
+    zielerfassung: parseNumber(lookupAttr("sr6_rigging_fahrzeug_zielerfassung")),
+    ausweichen: parseNumber(lookupAttr("sr6_rigging_fahrzeug_ausweichen")),
+    stealth: parseNumber(lookupAttr("sr6_rigging_fahrzeug_stealth")),
+    clearsight: parseNumber(lookupAttr("sr6_rigging_fahrzeug_clearsight")),
   };
+}
+
+function buildRiggingVehicleData(values, rowPrefix) {
+  return buildRiggingVehicleDataFromLookup((attrName) => {
+    if (attrName.indexOf("sr6_rigging_fahrzeug_") === 0) {
+      return values[`${rowPrefix}_${attrName}`];
+    }
+    return values[attrName];
+  });
 }
 
 function appendRiggingVehicleRequestKeys(requestKeys, rowPrefix) {
@@ -375,4 +390,4 @@ function syncRiggingVehicleProbes(callback) {
     });
   });
 }
-// END MODULE: workers/compute/rigging
+// END MODULE: workers/domains/rigging/calculation

@@ -77,6 +77,23 @@ Statusmarkierungen:
 - [ ] Brillante Heuristik addiert Datenverarbeitung einmal und erscheint als Popup-Quelle.
 - [ ] Je eine legale, illegale, Grundregelwerk- und Auswurfschock-Handlung fachlich gegen Regeltext prüfen.
 
+## Epic 6: Rigging
+
+- [ ] AR-Initiative entspricht der physischen Initiative; VR-Modifikatorfelder verändern AR nicht.
+- [ ] VR Kalt/Heiß per Kabel: Basis = Intuition + Intuition; W6 = 2/3 plus W6-Modifikator.
+- [ ] VR Kalt/Heiß per WiFi: Basis = Intuition + Datenverarbeitung; W6 = 2/3 plus W6-Modifikator.
+- [ ] Manuell/Remote: Handling und Fahrzeug als Waffe = Steuern + Reaktion.
+- [ ] Hineingesprungen: Handling/Fahrzeug als Waffe/Verteidigung = Steuern + Intuition + Riggerkontrolle.
+- [ ] Hineingesprungene Fahrzeugwaffe = Mechanik + Logik + Riggerkontrolle; Geschütze-Bonus wird genau einmal verwendet.
+- [ ] Autonom: Handling = Manövrieren + Pilot, Waffe = Zielerfassung + Sensor, Verteidigung = Ausweichen + Pilot, Heimlichkeit = Stealth + Pilot, Wahrnehmung = Clearsight + Sensor.
+- [ ] Agent: bestehende Agentenstufe-Formeln bleiben erhalten und werden im Pool-Infofenster als eigene Quelle ausgewiesen.
+- [ ] Verletzungsmalus verändert manuelle/Remote/hineingesprungene Pools, aber keine autonomen oder Agenten-Pools.
+- [ ] Straßen-/Geländehandling wählt nur den passenden Basiswert; Riggerkontrolle senkt den sichtbaren effektiven Schwellenwert.
+- [ ] Angriffswert, Verteidigungswert und Zustandsmonitor entsprechen Modus und Fahrzeugwerten.
+- [ ] Fahrzeug-Schadenswiderstand = Rumpf und ignoriert Verletzungsmalus.
+- [ ] Fahrzeugwaffe zeigt Waffe, Munition, Feuermodus, Reichweite, Angriffswert und Schaden nachvollziehbar.
+- [ ] Programme, Zubehör, Agenten und Manöver speichern bestehende Daten unverändert.
+
 ## Noch folgende Epics
 
-Die Testfälle für Rigging, Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.
+Die Testfälle für Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.

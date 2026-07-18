@@ -1561,47 +1561,6 @@ function runEquipmentProbeFromContext(context, lookupAttr, resolvedFields, popup
   });
 }
 
-function buildRiggingVehicleRollDataFromLookup(lookupAttr) {
-  const handlingEnvironment = resolveRiggingVehicleHandlingEnvironment(lookupAttr("sr6_rigging_fahrzeug_handling_umgebung"));
-  const handlingStreet = parseNumber(lookupAttr("sr6_rigging_fahrzeug_handling"));
-  const handlingTerrain = parseNumber(lookupAttr("sr6_rigging_fahrzeug_handling_gelaende"));
-  const handlingModifier = parseNumber(lookupAttr("sr6_rigging_fahrzeug_handling_modifikator"));
-  const selectedHandlingBase = handlingEnvironment === "Gelände" ? handlingTerrain : handlingStreet;
-
-  return {
-    reaktion: parseNumber(lookupAttr("sr6_attr_reaktion_gesamtwert")),
-    geschicklichkeit: parseNumber(lookupAttr("sr6_attr_geschicklichkeit_gesamtwert")),
-    intuition: parseNumber(lookupAttr("sr6_attr_intuition_gesamtwert")),
-    logik: parseNumber(lookupAttr("sr6_attr_logik_gesamtwert")),
-    steuern: parseNumber(lookupAttr("sr6_skill_steuern_gesamtwert")),
-    mechanik: parseNumber(lookupAttr("sr6_skill_mechanik_gesamtwert")),
-    mechanikSpezialisierung: lookupAttr("sr6_skill_mechanik_spezialisierung"),
-    mechanikExpertise: lookupAttr("sr6_skill_mechanik_expertise"),
-    heimlichkeit: parseNumber(lookupAttr("sr6_skill_heimlichkeit_gesamtwert")),
-    wahrnehmung: parseNumber(lookupAttr("sr6_skill_wahrnehmung_gesamtwert")),
-    handling: selectedHandlingBase + handlingModifier,
-    handlingStrasse: handlingStreet + handlingModifier,
-    handlingGelaende: handlingTerrain + handlingModifier,
-    handlingModifikator: handlingModifier,
-    handlingUmgebung: handlingEnvironment,
-    handlingSchwellenwert: selectedHandlingBase + handlingModifier,
-    beschleunigung: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_beschleunigung").total,
-    intervall: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_intervall").total,
-    geschwindigkeit: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_geschwindigkeit").total,
-    rumpf: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_rumpf").total,
-    panzerung: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_panzerung").total,
-    pilot: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_pilot").total,
-    sensor: resolveRiggingVehicleDetail(lookupAttr, "sr6_rigging_fahrzeug_sensor").total,
-    agentenstufe: parseNumber(lookupAttr("sr6_rigging_fahrzeug_agentenstufe")),
-    riggerkontrolle: parseNumber(lookupAttr("sr6_rigging_fahrzeug_riggerkontrolle")),
-    manoevrieren: parseNumber(lookupAttr("sr6_rigging_fahrzeug_manoevrieren")),
-    zielerfassung: parseNumber(lookupAttr("sr6_rigging_fahrzeug_zielerfassung")),
-    ausweichen: parseNumber(lookupAttr("sr6_rigging_fahrzeug_ausweichen")),
-    stealth: parseNumber(lookupAttr("sr6_rigging_fahrzeug_stealth")),
-    clearsight: parseNumber(lookupAttr("sr6_rigging_fahrzeug_clearsight")),
-  };
-}
-
 function getRiggingVehicleRiggerControlEffect(mode, data) {
   if (normalizeRiggingVehicleMode(mode) !== "jumped_in_vr") {
     return 0;
@@ -1632,7 +1591,7 @@ function runRiggingVehicleProbeFromContext(context, lookupAttr, resolvedFields, 
   const rows = buildProbeRows(resolvedFields, context.definition);
   const probeKey = `${resolvedFields.Probe || lookupAttr("sr6_rigging_fahrzeug_probe") || "handling"}`.trim();
   const mode = lookupAttr("sr6_rigging_fahrzeug_modus") || resolvedFields.Modus || "Autonom";
-  const data = buildRiggingVehicleRollDataFromLookup(lookupAttr);
+  const data = buildRiggingVehicleDataFromLookup(lookupAttr);
   const probe = getRiggingVehicleProbeValue(probeKey, mode, data);
   const riggerControlEffect = getRiggingVehicleRiggerControlEffect(mode, data);
   const baseAttackValue = probeKey === "weapon_attack" && resolvedFields.Angriffswert
@@ -1664,7 +1623,13 @@ function runRiggingVehicleProbeFromContext(context, lookupAttr, resolvedFields, 
     1,
     probe.value,
     edgeOptions,
-    { rollCategory: probeKey === "damage_resistance" ? "damage_resistance" : "rigging_vehicle" }
+    {
+      rollCategory: probeKey === "damage_resistance"
+        ? "damage_resistance"
+        : ["autonomous", "agent"].includes(normalizeRiggingVehicleMode(mode))
+          ? "vehicle_system"
+          : "rigging_vehicle",
+    }
   );
   const glitchText = computation.isCriticalGlitch ? "!! Kritischer Patzer !!" : "!! Patzer !!";
   const erfolgeValue = computation.isGlitch ? glitchText : `${computation.successCount}`;

@@ -266,6 +266,8 @@
   "field.ritual_name": "Ritualname",
   "field.ritual_schwelle": "Schwellenwert",
   "field.verbindung": "Verbindung",
+  "field.verbindung_kabel": "Kabel",
+  "field.verbindung_wifi": "WiFi",
   "field.metamagie_name": "Name",
   "field.initiationsgrad": "Initiationsgrad",
   "field.fokus_name": "Fokusname",

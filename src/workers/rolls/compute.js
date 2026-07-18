@@ -88,7 +88,7 @@ function evaluateGlitch(diceResults, successCount) {
 }
 
 function resolveMonitorPoolModifier(lookupAttr, rollCategory) {
-  return rollCategory === "damage_resistance"
+  return ["damage_resistance", "vehicle_system"].includes(rollCategory)
     ? 0
     : parseNumber(lookupAttr("sr6_monitor_pool_mod"));
 }
