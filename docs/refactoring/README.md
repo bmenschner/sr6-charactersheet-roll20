@@ -1,8 +1,8 @@
 # Refactoring 18.07.2026
 
-Die Epics wurden in getrennten Schritten umgesetzt. Dieses Verzeichnis dokumentiert Entscheidungen, Regelabgleiche und die ausstehende manuelle Roll20-Regression; die operativen Ist-Dokumente liegen eine Ebene höher.
+Die erste Phase wurde in getrennten Schritten umgesetzt. Sie stabilisierte Regeln, Tests und Domain-Einstiege, ersetzte die alten zentralen Worker jedoch nicht vollständig. Die verbindliche zweite Phase steht unter [Strukturmigration ohne Altpfade](structure/README.md).
 
-## Ergebnis
+## Ergebnis der ersten Phase
 
 ```text
 UI -> Calculation -> Rolltemplate
@@ -17,19 +17,30 @@ UI -> Calculation -> Rolltemplate
 - dokumentierte kanonische UI-Patterns
 - neu aufgebaute operative Architektur-, Pfad- und Arbeitsdokumentation
 
+Nicht abgeschlossen:
+
+- vollständige Auslagerung fachlicher Logik aus `rolls/probe.js` und `rolls/display.js`
+- Trennung von Calculation und Roll20-Synchronisierung in allen Domains
+- Entfernung der zentralen Matrix-/Popup-/Resolver-Sonderpfade
+- Löschung der alten Worker-Dateien nach Migration
+
 ## Epics
 
 | Reihenfolge | Epic | Status |
 | --- | --- | --- |
-| 1 | [Framework-Vertrag](epic-framework.md) | umgesetzt |
-| 2 | [Core, Attribute und Fertigkeiten](epic-rules-core-skills.md) | umgesetzt |
-| 3 | [Kampf](epic-rules-combat.md) | umgesetzt |
-| 4 | [Magie](epic-rules-magic.md) | umgesetzt |
-| 5 | [Matrix](epic-rules-matrix.md) | umgesetzt |
-| 6 | [Rigging](epic-rules-rigging.md) | Kerndomäne umgesetzt |
-| 7 | [Ausrüstung und Biographie](epic-rules-equipment-biography.md) | aktive Pfade umgesetzt |
-| 8 | [Rolltemplate und Popup](epic-rolltemplate.md) | Pipeline stabilisiert |
+| 1 | [Framework-Vertrag](epic-framework.md) | Grundlage umgesetzt, Strukturmigration offen |
+| 2 | [Core, Attribute und Fertigkeiten](epic-rules-core-skills.md) | Regeln umgesetzt, Altpfade offen |
+| 3 | [Kampf](epic-rules-combat.md) | Regeln umgesetzt, Altpfade offen |
+| 4 | [Magie](epic-rules-magic.md) | Regeln umgesetzt, Altpfade offen |
+| 5 | [Matrix](epic-rules-matrix.md) | Regeln umgesetzt, Altpfade offen |
+| 6 | [Rigging](epic-rules-rigging.md) | Kerndomäne umgesetzt, Altpfade offen |
+| 7 | [Ausrüstung und Biographie](epic-rules-equipment-biography.md) | aktive Pfade umgesetzt, Altpfade offen |
+| 8 | [Rolltemplate und Popup](epic-rolltemplate.md) | Pipeline stabilisiert, Domain-Views offen |
 | 9 | [UI und i18n](epic-ui.md) | Patterns und i18n abgesichert |
+
+## Zweite Phase
+
+Die neuen Epics unter `docs/refactoring/structure/` werden erneut einzeln umgesetzt und committed. Ein Epic ist erst abgeschlossen, wenn sein alter Code aus den Shared-Dateien entfernt wurde; das bloße Anlegen einer neuen Domain-Datei reicht nicht.
 
 ## Manuelle Abnahme
 

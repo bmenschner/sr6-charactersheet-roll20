@@ -1,6 +1,6 @@
 # Epic: Framework-Vertrag und Regressionstests
 
-Status: abgeschlossen; alle geplanten Domänen besitzen Calculation- und Roll-Einstiege.
+Status: Referenzstruktur vorhanden; vollständige Ablösung der zentralen Altpfade ist in `structure/` neu geplant.
 
 ## Ziel
 
@@ -30,7 +30,7 @@ Den bestehenden Ablauf `UI -> Calculation -> Rolltemplate` als wiederverwendbare
 - je Roll-Definition prüfbare Erwartungen für Pool, Komponenten und View-Gruppen
 - Fallback-Nutzung sichtbar machen, damit neue Buttons nicht still im Fallback landen
 
-## Ziel-Dateistruktur
+## Referenzstruktur der ersten Phase
 
 HTML und CSS sind bereits nachvollziehbar nach Tabs organisiert und bleiben an ihren heutigen Orten. Die Worker werden beim Migrieren einer Domäne als vertikale fachliche Bereiche zusammengeführt:
 
@@ -78,7 +78,10 @@ src/
     └── rolls/
         ├── popup.js
         ├── dice.js
+        ├── fate-dice.js
+        ├── pool.js
         ├── display.js
+        ├── edge.js
         └── registry.js
 ```
 
@@ -90,30 +93,38 @@ Die Ordnernamen unter `workers/domains/` folgen der bestehenden englischen Worke
 - `domains/<domain>/rolls.js`: Roll-Intents und Zuordnung fachlicher Ergebnisse zum neutralen Rollmodell
 - `framework/calculation.js`: kleiner gemeinsamer Ergebnisvertrag und Validierung
 - `framework/calculation-trace.js`: Helper für menschenlesbare, typisierte Berechnungskomponenten
-- `rolls/dice.js`: gemeinsame Würfel-, Edge- und Schicksalswürfellogik
+- `rolls/dice.js`: normale W6, Erfolgszählung und Patzerprüfung
+- `rolls/fate-dice.js`: Schicksalswürfel, deren Explosionen und 1er-Annullierung
+- `rolls/pool.js`: feste Reihenfolge aus Poolbasis, Modifikatoren, Edge-Bonus, Multiplikator und Würfelersatz
+- `rolls/edge.js`: Edge-Token, Edge-Boosts und Edge nach dem Wurf
 - `rolls/display.js`: Übersetzung des neutralen Modells in Templatefelder
 - `rolls/popup.js`: temporäre Wurfoptionen; keine persistente Fachberechnung
 
-Es entstehen keine allgemeinen Sammeldateien wie `utils.js` und keine leeren Abstraktionen „für später“. Framework-Dateien werden erst angelegt, wenn die erste Referenzdomäne sie tatsächlich verwendet.
+### Datenfluss von Popup bis Rolltemplate
 
-## Zielstruktur der Refactoring-Doku
+`pool.js` ist nicht das Popupfenster. Die Verantwortlichkeiten bleiben entlang des Datenflusses getrennt:
 
 ```text
-docs/refactoring/
-├── README.md
-├── framework.md
-├── rolltemplate.md
-├── ui.md
-└── rules/
-    ├── core-skills.md
-    ├── combat.md
-    ├── magic.md
-    ├── matrix.md
-    ├── rigging.md
-    └── equipment-biography.md
+Popup-Auswahl
+    -> rolls/popup.js
+    -> rolls/pool.js
+    -> rolls/dice.js + rolls/fate-dice.js
+    -> Rolltemplate
 ```
 
-Die aktuellen `epic-*.md`-Dateien können beim ersten inhaltlichen Epic mechanisch in diese Zielstruktur verschoben werden. Ein separater Vorab-Commit nur zum Umbenennen liefert keinen fachlichen Nutzen.
+- `popup.js` steuert das sichtbare Roll20-Popup und liest die gewählten Optionen.
+- `pool.js` kennt nur die übergebenen Werte und berechnet daraus den finalen Pool. Es kennt keine Popupfelder und kein Popup-Markup.
+- `edge.js` verwaltet Edge-Ressource und Edge-Boosts; normalisierte Poolauswirkungen werden an `pool.js` übergeben.
+- `dice.js` und `fate-dice.js` würfeln und bewerten ihre jeweilige Würfelart.
+- `display.js` überführt das fertige Ergebnis in die generischen Rolltemplatefelder.
+
+Es entstehen keine allgemeinen Sammeldateien wie `utils.js` und keine leeren Abstraktionen „für später“. Framework-Dateien werden erst angelegt, wenn die erste Referenzdomäne sie tatsächlich verwendet.
+
+## Verbindliche Strukturmigration
+
+Die Referenzstruktur der ersten Phase wurde nur teilweise erreicht: Domain-Einstiege sind vorhanden, zentrale Altpfade enthalten aber weiterhin Fachlogik. Die verbindliche Zielstruktur, die Reihenfolge der Migration und die konkreten Löschkriterien stehen deshalb in [Strukturmigration ohne Altpfade](structure/README.md).
+
+Die vorhandenen `epic-*.md`-Dateien bleiben als Protokoll der ersten Phase erhalten. Sie werden nicht nur für eine kosmetische Doku-Struktur umbenannt.
 
 ## Migrationsregel
 
@@ -170,8 +181,10 @@ Eine zusätzliche `architecture-guidelines.md` wird nur angelegt, wenn sie einen
 - README, Architektur, Pfadkarte und Agentenregeln beschreiben nach Abschluss ausschließlich den finalen Ist-Stand
 - keine neuen Roll20-Feldnamen und keine neue Dependency
 
-## Nicht enthalten
+## Nicht in der ersten Phase enthalten
 
 - vollständige Aufteilung großer Dateien
 - kosmetischer UI-Umbau
 - gleichzeitige Migration aller Rolls
+
+Die vollständige Aufteilung wird in der zweiten Phase domänenweise umgesetzt. Eine gleichzeitige Migration aller Rolls bleibt ausdrücklich ausgeschlossen.

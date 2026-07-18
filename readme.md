@@ -151,4 +151,4 @@ Lokale Regelvolltexte können unter `docs/Shadowrun 6D - *.txt` liegen. Sie sind
 - [docs/path-map.md](docs/path-map.md): aktive Pfade nach Aufgabe und Domäne
 - [docs/agent-guidelines.md](docs/agent-guidelines.md): praktischer Arbeitsablauf
 - [docs/ui-patterns.md](docs/ui-patterns.md): kanonische UI-Controls
-- [docs/refactoring/README.md](docs/refactoring/README.md): abgeschlossene Refactoring-Epics und Restprüfungen
+- [docs/refactoring/README.md](docs/refactoring/README.md): Refactoring-Stand und zweite Strukturmigrationsphase
