@@ -1,146 +1,141 @@
 # Pfadkarte
 
-Diese Karte zeigt die aktiven Einstiege. Dateien sind nur dann Teil der Oberfläche, wenn sie über die Include-Kette von `src/html/charactersheet.html` oder `src/workers/sheet_workers.js` erreichbar sind.
+Alle Pfade sind relativ zum Repository. Aktive HTML- und Worker-Dateien sind über `src/html/charactersheet.html` beziehungsweise `src/workers/sheet_workers.js` erreichbar.
 
-## Einstieg und Shell
+## Einstiegspunkte
+
+| Aufgabe | Pfad |
+| --- | --- |
+| HTML-Entry | `src/html/charactersheet.html` |
+| Worker-Bundle-Entry | `src/workers/sheet_workers.js` |
+| Worker im HTML | `src/html/partials/workers/sheet-worker.html` |
+| CSS-Reihenfolge | `src/css/modules/manifest.json` |
+| Übersetzungsquelle | `src/i18n/translation.json` |
+| Build | `scripts/build.js` |
+| Tests | `scripts/test.js`, `scripts/tests/*.test.js` |
+
+## Shell und Runtime
 
 | Bereich | Pfad |
 | --- | --- |
-| HTML-Entry | `src/html/charactersheet.html` |
-| interne Tab-Navigation | `src/html/partials/shell/menu-tabs.html` |
-| Kopfbereich | `src/html/partials/shell/kopfbereich*.html` |
-| Roll-Popup | `src/html/partials/runtime/roll-popup-global.html` |
-| Rolltemplate | `src/html/partials/runtime/rolltemplate-sr6probe.html` |
-| Runtime-i18n | `src/html/partials/runtime/runtime-i18n.html` |
+| interne Tabnavigation | `src/html/partials/shell/menu-tabs.html` |
+| Roll20-Top-Tab-Toggle | `src/html/partials/shell/tabs-toggle.html` |
+| Kopfbereich | `src/html/partials/shell/kopfbereich.html` |
+| Initiative | `src/html/partials/shell/kopfbereich-bild.html` |
+| Zustandsmonitor | `src/html/partials/shell/kopfbereich-zustandsmonitor.html` und Monitor-Partials |
+| Edge-Token | `src/html/partials/shell/kopfbereich-edge-token.html` |
+| globales Roll-Popup | `src/html/partials/runtime/roll-popup-global.html` |
+| gemeinsames Rolltemplate | `src/html/partials/runtime/rolltemplate-sr6probe.html` |
 
-## Aktive Tabs
+## Tabs
 
 | Tab | Entry | Sections |
 | --- | --- | --- |
-| Attribute & Fertigkeiten | `src/html/partials/tabs/fertigkeiten/index.html` | `tabs/fertigkeiten/sections/00-06` |
-| Kampf | `src/html/partials/tabs/kampf/index.html` | `tabs/kampf/sections/01-04` |
-| Magie | `src/html/partials/tabs/magie/index.html` | `tabs/magie/sections/01-07` |
-| Matrix | `src/html/partials/tabs/matrix/index.html` | `tabs/matrix/sections/01-07` |
-| Rigging | `src/html/partials/tabs/rigging/index.html` | `tabs/rigging/sections/01-06` |
-| Ausrüstung | `src/html/partials/tabs/ausruestung/index.html` | aktiv: `sections/01-03` |
-| Biographie | `src/html/partials/tabs/biographie/index.html` | `tabs/biographie/sections/01-05` |
-| Einstellungen | `src/html/partials/tabs/einstellungen/index.html` | `tabs/einstellungen/sections/01-panel.html` |
+| Attribute & Fertigkeiten | `src/html/partials/tabs/fertigkeiten/index.html` | `00-attribute`, `01-fertigkeiten`, `02-zusatzboxen-layout`, `03-wissensfertigkeiten`, `04-sprachfertigkeiten`, `05-talentsofts`, `06-wissens-sprachsofts` |
+| Kampf | `src/html/partials/tabs/kampf/index.html` | `01-kernwerte`, `02-fernkampf`, `03-nahkampf`, `04-panzerung` |
+| Magie | `src/html/partials/tabs/magie/index.html` | `01-kernwerte`, `02-zauber`, `03-adeptenkraefte`, `04-foki`, `05-metamagie`, `06-rituale`, `07-geister` |
+| Matrix | `src/html/partials/tabs/matrix/index.html` | `01-kernwerte`, `02-geraete`, `03-programme`, `04-handlungen`, `05-zubehoer`, `06-komplexe-strukturen`, `07-sprites` |
+| Rigging | `src/html/partials/tabs/rigging/index.html` | `01-kernwerte`, `02-fahrzeuge`, `03-programme`, `04-zubehoer`, `05-agenten`, `06-manoever` |
+| Ausrüstung | `src/html/partials/tabs/ausruestung/index.html` | `01-ausruestung`, `02-cyberware`, `03-bioware` |
+| Biographie | `src/html/partials/tabs/biographie/index.html` | `01-personendaten`, `02-sin`, `03-lebensstil`, `04-connections`, `05-charakterbeschreibung` |
+| Einstellungen | `src/html/partials/tabs/einstellungen/index.html` | `01-panel` |
 
-Wichtige große Bereiche:
-
-- Attribute: `src/html/partials/tabs/fertigkeiten/sections/00-attribute.html`
-- Fertigkeiten: `src/html/partials/tabs/fertigkeiten/sections/01-fertigkeiten.html`
-- Kampfwaffen/Panzerung: `src/html/partials/tabs/kampf/sections/02-04`
-- Zauber/Geister: `src/html/partials/tabs/magie/sections/02-zauber.html`, `07-geister.html`
-- Matrix-Kernwerte/Geräte/Handlungen: `src/html/partials/tabs/matrix/sections/01-kernwerte.html`, `02-geraete.html`, `04-handlungen.html`
-- Rigging-Fahrzeuge: `src/html/partials/tabs/rigging/sections/02-fahrzeuge.html`
-- Ausrüstung/Cyberware/Bioware: `src/html/partials/tabs/ausruestung/sections/01-03`
-- SIN/Lebensstil/Connections: `src/html/partials/tabs/biographie/sections/02-04`
-
-SIN und Lebensstil liegen ausschließlich im Biographie-Tab. Frühere, nicht eingebundene Doppel-Partials unter Ausrüstung wurden entfernt; persistente Repeating-Namen blieben unverändert.
+Jeder Tab besitzt zusätzlich `kernwerte.html` als Include-Schnittstelle. SIN und Lebensstil liegen ausschließlich im Biographie-Tab.
 
 ## CSS
 
 | Aufgabe | Pfad |
 | --- | --- |
-| Bundle-Reihenfolge | `src/css/modules/manifest.json` |
-| Grundlagen/Controls | `src/css/modules/00-foundation.css` |
-| Repeating Sections | `src/css/modules/10-shell-repeating.css` |
-| Editier-/Sichtbarkeitssteuerung | `src/css/modules/20-editable-controls.css` |
-| gemeinsame Listen | `src/css/modules/30-list-overview.css`, `31-list-zauber.css`, `32-list-repeating-shared.css` |
-| gemeinsames Layout | `src/css/modules/40-layout-and-tab-sections.css` |
-| Tab-spezifisch | `src/css/modules/tabs/<tab>/index.css` |
-| Overlays/Roll20-Tabs | `src/css/modules/50-overlays-and-roll20-tabs.css` |
-| Rolltemplate | `src/css/modules/60-rolltemplate-sr6probe.css` |
+| Tokens, Inputs, Info-/Notizgrundlagen | `src/css/modules/00-foundation.css` |
+| Shell und Repeating Controls | `10-shell-repeating.css` |
+| Editier- und Sichtbarkeitsmodi | `20-editable-controls.css` |
+| Listen | `30-list-overview.css`, `31-list-zauber.css`, `32-list-repeating-shared.css` |
+| gemeinsames Tab-/Gridlayout | `40-layout-and-tab-sections.css` |
+| Kopfbereich | `shell/kopfbereich-layout.css`, `kopfbereich-monitor.css`, `kopfbereich-edge.css` |
+| Tab-Sonderfälle | `tabs/<tab>/index.css` |
+| Popup und Roll20-Tabs | `50-overlays-and-roll20-tabs.css` |
+| Rolltemplate | `60-rolltemplate-sr6probe.css` |
+| Pattern-Inventar | `docs/ui-patterns.md` |
 
-Neue Styles zuerst einem vorhandenen gemeinsamen Pattern zuordnen. Tab-CSS ist für echte Tab-Sonderfälle, nicht für Kopien gemeinsamer Controls.
+Pfade unter `src/css/modules/` sind im Manifest eingetragen oder werden nicht gebaut.
 
-## Worker und Calculation
+## Worker-Framework
 
-| Domäne | Persistente Berechnung |
+| Aufgabe | Pfad |
 | --- | --- |
-| Attribute | `src/workers/domains/attributes/calculation.js` |
-| Fertigkeiten | `src/workers/domains/skills/calculation.js` |
-| Zustandsmonitore | `src/workers/compute/header-monitor.js` |
-| Kampf | `src/workers/domains/combat/calculation.js` |
-| Magie | `src/workers/domains/magic/calculation.js` |
-| Matrix | `src/workers/domains/matrix/calculation.js` |
-| Rigging | `src/workers/domains/rigging/calculation.js` |
-| Ausrüstung | `src/workers/domains/equipment/calculation.js` |
-| Biographie/SIN | `src/workers/domains/biography/calculation.js` |
+| Calculation-Ergebnis | `src/workers/framework/calculation.js` |
+| Calculation zu typisierten Rows | `src/workers/framework/calculation-trace.js` |
+| Konstanten/Listen | `src/workers/core/constants.js` |
+| allgemeine Helfer | `src/workers/core/helpers.js` |
+| Guards | `src/workers/core/guards.js` |
+| Recompute und Eventregistrierung | `src/workers/core/register.js` |
+| Zustandsmonitor | `src/workers/compute/header-monitor.js` |
+| Defaults | `src/workers/ui/defaults.js` |
+| Monitor-UI-Kaskade | `src/workers/ui/monitor-cascade.js` |
 
-Zentrale Worker-Dateien:
+## Fachdomänen
 
-- Include-Reihenfolge: `src/workers/sheet_workers.js`
-- Konstanten/Domänenlisten: `src/workers/core/constants.js`
-- Helfer/Guards: `src/workers/core/helpers.js`, `core/guards.js`
-- Event-Registrierung: `src/workers/core/register.js`
-- Defaults: `src/workers/ui/defaults.js`
-- Monitor-Kaskade: `src/workers/ui/monitor-cascade.js`
+| Domäne | Calculation | Rolls |
+| --- | --- | --- |
+| Attribute | `src/workers/domains/attributes/calculation.js` | `src/workers/domains/attributes/rolls.js` |
+| Fertigkeiten | `src/workers/domains/skills/calculation.js` | `src/workers/domains/skills/rolls.js` |
+| Kampf | `src/workers/domains/combat/calculation.js` | `src/workers/domains/combat/rolls.js` |
+| Magie | `src/workers/domains/magic/calculation.js` | `src/workers/domains/magic/rolls.js` |
+| Matrix | `src/workers/domains/matrix/calculation.js` | `src/workers/domains/matrix/rolls.js` |
+| Rigging | `src/workers/domains/rigging/calculation.js` | `src/workers/domains/rigging/rolls.js` |
+| Ausrüstung | `src/workers/domains/equipment/calculation.js` | `src/workers/domains/equipment/rolls.js` |
+| Biographie/SIN | `src/workers/domains/biography/calculation.js` | `src/workers/domains/biography/rolls.js` |
 
 ## Roll-Pipeline
 
 | Schritt | Pfad |
 | --- | --- |
-| Definitionen registrieren | `src/workers/rolls/definitions/registry.js` |
+| gemeinsame Definition-Builder | `src/workers/rolls/definitions/builders.js`, `shared.js` |
+| Popupfelder/-optionen | `definitions/popup-fields.js`, `popup-options.js` |
+| Core und Fallback | `definitions/core.js`, `fallback.js` |
+| Definitionen zusammensetzen | `definitions/registry.js` |
+| Definitionen validieren | `definitions/validation.js` |
 | Definition auflösen | `src/workers/rolls/definition-resolver.js` |
-| Attribute laden | `src/workers/rolls/context.js` |
-| Popup öffnen/verarbeiten | `src/workers/rolls/popup.js` |
-| fachlichen Rollkontext bauen | `src/workers/rolls/probe.js` |
-| Würfel/Edge berechnen | `src/workers/rolls/dice.js`, `edge.js` |
+| Attribute/Repeating-Kontext laden | `src/workers/rolls/context.js` |
+| Popup bedienen | `src/workers/rolls/popup.js` |
+| Probe orchestrieren | `src/workers/rolls/probe.js` |
+| Pool und Würfel | `src/workers/rolls/dice.js` |
+| Edge nach dem Wurf | `src/workers/rolls/edge.js` |
 | View-Modell/Templatefelder | `src/workers/rolls/display.js` |
-| Actions registrieren | `src/workers/rolls/index.js` |
-| Number-Stepper | `src/workers/rolls/number-stepper.js` |
+| Roll-/Stepper-Events | `src/workers/rolls/index.js`, `number-stepper.js` |
 
-Fachliche Roll-Definitionen:
+## Build und Entwicklung
 
-- Attribute: `src/workers/domains/attributes/rolls.js`
-- Core/Fallback: `definitions/core.js`, `fallback.js`
-- Fertigkeiten: `src/workers/domains/skills/rolls.js`
-- Kampf: `src/workers/domains/combat/rolls.js`
-- Magie: `src/workers/domains/magic/rolls.js`
-- Matrix: `src/workers/domains/matrix/rolls.js`
-- Rigging: `src/workers/domains/rigging/rolls.js`
-- Ausrüstung: `src/workers/domains/equipment/rolls.js`
-- Biographie/SIN: `src/workers/domains/biography/rolls.js`
-- gemeinsame Builder/Popupfelder: `definitions/builders.js`, `popup-fields.js`, `popup-options.js`, `shared.js`
-- Validierung: `definitions/validation.js`
-
-## i18n und Assets
-
-- Übersetzungsquelle: `src/i18n/translation.json`
-- Bilder: `src/assets/images/`
-- sichtbare HTML-Texte: `data-i18n`
-- sichtbare Worker-Texte: bestehende semantische i18n-/Label-Patterns prüfen; hart codierte deutsche Texte sind Refactoring-Bestand
-
-## Build und Output
-
-| Aufgabe | Pfad/Kommando |
-| --- | --- |
-| Build | `npm run build` |
-| Include-Prüfung | `scripts/lint-includes.js` |
-| CSS-Prüfung | `scripts/lint-css-modules.js` |
-| Builder | `scripts/build.js` |
-| Watcher | `scripts/watch.js` |
-| Roll20-Artefakte | `output/charactersheet.html`, `charactersheet.css`, `sheet_workers.js`, `translation.json` |
-
-`output/` wird ausschließlich durch den Build verändert.
-
-## Dokumentation und Regeln
-
-- Projektüberblick: `readme.md`
-- Architekturvertrag: `docs/architecture.md`
-- Agentenregeln: `AGENTS.md`, `docs/agent-guidelines.md`
-- Refactoring-Epics: `docs/refactoring/README.md`
-- lokale Regelwerke: `docs/Shadowrun 6D - *.txt`
-- historische Dokumente: `docs/archive/`
-
-## Änderung nach Schicht
-
-| Änderung | Zuerst prüfen | Danach prüfen |
+| Kommando | Implementierung | Zweck |
 | --- | --- | --- |
-| Feld/Layout | passendes HTML-Partial | CSS, i18n, Persistenzname |
-| abgeleiteter Wert | passendes `compute/*.js` | Trigger in `core/register.js`, Roll-Verbraucher |
-| Würfelpool | fachliche Roll-Definition/Compute | `probe.js`, `display.js`, Rolltemplate |
-| Rolltemplate-Zeile | View-Modell in `display.js` | generische Slots und CSS |
-| Regelkorrektur | lokales Regelwerk | UI -> Calculation -> Rolltemplate vollständig |
+| `npm test` | `scripts/test.js` | alle `scripts/tests/*.test.js` |
+| `npm run lint:includes` | `scripts/lint-includes.js` | Include-Existenz, Scope und Schleifen |
+| `npm run lint:css-modules` | `scripts/lint-css-modules.js` | Manifest und CSS-Dateien |
+| `npm run build` | `scripts/build.js` | vollständiger Roll20-Output |
+| `npm run dev` | `scripts/watch.js` | Build plus rekursiver Source-Watcher |
+| `npm run browser` | `scripts/browser.js` | separates Chromium-Profil für Roll20 |
+
+## Output
+
+| Artefakt | Quelle |
+| --- | --- |
+| `output/charactersheet.html` | HTML-Include-Graph plus eingebettete Worker |
+| `output/charactersheet.css` | CSS-Manifest |
+| `output/sheet_workers.js` | Worker-Include-Graph |
+| `output/translation.json` | `src/i18n/translation.json` |
+| `output/assets/images/*` | `src/assets/images/*` |
+
+## Dokumentation
+
+| Thema | Pfad |
+| --- | --- |
+| Projektstart | `readme.md` |
+| Repository-Regeln | `AGENTS.md` und `src/*/AGENTS.override.md` |
+| Ist-Architektur | `docs/architecture.md` |
+| Implementierungsregeln | `docs/architecture-guidelines.md` |
+| Arbeitsablauf | `docs/agent-guidelines.md` |
+| UI-Patterns | `docs/ui-patterns.md` |
+| Refactoring-Ergebnisse | `docs/refactoring/` |
+| Roll20-Testmatrix | `docs/refactoring/roll20-test-overview.md` |
+| historische Doku | `docs/archive/` |
+| lokale Regelwerke | `docs/Shadowrun 6D - *.txt` |

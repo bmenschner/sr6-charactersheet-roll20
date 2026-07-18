@@ -1,171 +1,193 @@
-# Architektur des SR6 Roll20 Character Sheets
+# Architektur
 
-## Ziel und Randbedingungen
+## Laufzeitumgebung
 
-Das Projekt erzeugt ein Roll20 Character Sheet aus modularen Source-Dateien. Die Laufzeit ist durch Roll20 vorgegeben: statisches HTML/CSS, Sheet Worker ohne DOM-Zugriff und persistente Charakterwerte über Feldnamen.
+Das Projekt erzeugt ein Roll20 Character Sheet aus statischem HTML, CSS, einer flachen deutschen Übersetzung und Sheet Workern. Roll20 stellt die Laufzeit bereit:
 
-Architekturentscheidungen werden deshalb in dieser Reihenfolge bewertet:
+- Charakterwerte werden über `attr_*` gespeichert.
+- Action- und Rollbuttons lösen `act_*`-/`roll_*`-Events aus.
+- Repeating Sections verwenden stabile `repeating_*`-Namen.
+- Sheet Worker haben keinen DOM-Zugriff und kommunizieren über Roll20-APIs wie `getAttrs`, `setAttrs`, `getSectionIDs`, `startRoll` und `finishRoll`.
+- Das Rolltemplate wird im Roll20-Chat gerendert.
 
-1. bestehende Charakterdaten bleiben lesbar
-2. Roll20 verarbeitet HTML, CSS, Worker und Rolltemplates korrekt
-3. SR6-Regeln sind an einer Stelle berechnet und im Wurf nachvollziehbar
-4. Source-Code bleibt domänennah wartbar
-
-## Verbindlicher Datenfluss
+## Architekturfluss
 
 ```text
 UI -> Calculation -> Rolltemplate
 ```
 
-Dieser Fluss ist das gemeinsame Implementierungsmodell des Projekts. Er verwendet vorhandene Module und führt keine neue Runtime oder Dependency ein.
+### UI
 
-### 1. UI
-
-Verantwortlich für:
-
-- persistente Eingabefelder und Repeating Sections
-- Auswahl von Modi, Rollen und Optionen
-- Auslösen fachlicher Aktionen über `act_*`
-- kompakte Anzeige berechneter `readonly`-Werte
-
-Nicht verantwortlich für:
-
-- eine zweite Kopie der Regelberechnung
-- das Rekonstruieren von Pools aus sichtbaren Labels
-- DOM-basierte Laufzeitlogik außerhalb der Roll20-Möglichkeiten
-
-Primäre Pfade: `src/html/`, `src/css/`, `src/i18n/`.
-
-### 2. Calculation
-
-Verantwortlich für:
-
-- abgeleitete Charakter-, Kampf-, Magie-, Matrix- und Riggingwerte
-- fachliche Würfelpoolformeln
-- Recompute-Trigger und Defaults
-- benannte Berechnungskomponenten für eine nachvollziehbare Ausgabe
-
-Primäre Pfade:
-
-- persistente Berechnungen: `src/workers/compute/*.js`
-- Rollkontext und Definitionen: `src/workers/rolls/definitions/*.js`
-- temporäre Wurfmodifikatoren und Würfelmechanik: `src/workers/rolls/context.js`, `probe.js`, `dice.js`
-
-Eine Formel darf nicht unabhängig in HTML, Compute und Display gepflegt werden. Das zuständige Compute-/Definitionsmodul ist die fachliche Quelle.
-
-### 3. Rolltemplate
-
-Verantwortlich für:
-
-- gemeinsames Layout aller Würfe
-- Ergebnis, Würfeldetails, Edge und optionale Kontextzeilen
-- Darstellung bereits benannter Berechnungsgruppen
-
-Primäre Pfade:
-
-- Datenaufbereitung: `src/workers/rolls/display.js`
-- Markup: `src/html/partials/runtime/rolltemplate-sr6probe.html`
-- Styling: `src/css/modules/60-rolltemplate-sr6probe.css`
-
-Das Rolltemplate berechnet keine SR6-Regel. `display.js` soll Daten an Slots schreiben, nicht anhand übersetzter Labels fachliche Formeln erraten.
-
-## Aktueller Rollablauf
+Quellen:
 
 ```text
-HTML act_probe
-  -> rolls/popup.js liest den Button-Payload
-  -> definition-resolver.js wählt eine Roll-Definition
-  -> context.js lädt benötigte Attribute
-  -> probe.js erzeugt Rollkontext und Berechnungsspur
-  -> rolls/dice.js würfelt Pool, Edge und Schicksalswürfel
-  -> display.js baut das neutrale View-Modell
-  -> sheet-sr6probe rendert die Chat-Ausgabe
+src/html/
+src/css/
+src/i18n/
 ```
 
-Die fachlichen Definitionen liegen in `src/workers/rolls/definitions/`. Die Registry lädt spezifische Definitionen vor den generischen Core-/Fallback-Definitionen.
+Die UI besitzt persistente Eingaben, berechnete Readonly-Werte, Action-Buttons und temporäre Popupfelder. Sie darf eine Regel beschreiben, aber nicht parallel zur Calculation neu berechnen.
 
-## Worker-Aufbau
+### Calculation
 
-`src/workers/sheet_workers.js` legt die Bundle-Reihenfolge fest:
-
-1. Core-Konstanten und Helfer
-2. Roll-Definitionen und Roll-Pipeline
-3. persistente Compute-Domänen
-4. UI-Defaults und Monitor-Kaskade
-5. Event-Registrierung
-
-Sheet Worker greifen nicht auf den DOM zu. Sie lesen Attribute mit `getAttrs`, schreiben mit `setAttrs` und reagieren über gezielte `on(...)`-Listener.
-
-## Persistentes Datenmodell
-
-Roll20-Feldnamen sind öffentliche Datenschnittstellen:
+Der gemeinsame Vertrag liegt in:
 
 ```text
-attr_*
-act_*
-roll_*
-repeating_*
+src/workers/framework/calculation.js
+src/workers/framework/calculation-trace.js
 ```
 
-Bestehende Namen und ihre Semantik werden nicht beiläufig geändert. Neue Felder brauchen Default, Trigger, Rückwärtskompatibilität und eine dokumentierte Rolle im Datenfluss.
+Ein Calculation-Ergebnis enthält:
 
-## Build-Pipeline
+```text
+id          stabile Berechnungs-ID
+total       fachlicher Gesamtwert
+components  benannte Komponenten mit ID, Gruppe, Wert, Rolle und Quelle
+context     optionaler fachlicher Kontext
+```
 
-`npm run build` führt aus:
+Fachliche Quellen liegen vertikal nach Domäne:
 
-1. rekursive Include-Prüfung
-2. CSS-Manifest-Prüfung
-3. HTML-Include-Auflösung
-4. CSS-Bundle gemäß `src/css/modules/manifest.json`
-5. Worker-Include-Auflösung
-6. flache deutsche Roll20-Übersetzung
-7. Kopieren statischer Assets
+```text
+src/workers/domains/<domain>/calculation.js
+src/workers/domains/<domain>/rolls.js
+```
 
-Ergebnis sind die Upload-Dateien unter `output/`. Diese Dateien werden nie manuell editiert.
+`calculation.js` besitzt Formeln und Komponenten. `rolls.js` beschreibt Roll-Intent, Popupoptionen und Zuordnung zum gemeinsamen Rollmodell.
 
-## Regelquellen
+Der Zustandsmonitor bleibt als domänenübergreifende Berechnung unter `src/workers/compute/header-monitor.js`.
 
-Die lokalen Volltexte unter `docs/Shadowrun 6D - *.txt` sind die maßgebliche Prüfquelle. Bei Abweichungen werden drei Zustände unterschieden:
+### Rolltemplate
 
-| Werk | Primärer Prüfbereich |
-| --- | --- |
-| `Grundregelwerk 2024` | Core, Charaktere, Fertigkeiten, Kampf, Magie, Matrix und Rigging |
-| `Arkane Kräfte` | Magie, Adepten, Foki, Metamagie und Rituale |
-| `Auswurfschock` | Matrix, Cyberdecks, Programme und Matrixhandlungen |
-| `Bodyshop` | Cyberware, Bioware und Bodytech |
-| `Feuer Frei` | Waffen, Munition und Kampfoptionen |
-| `Fürchte das Dunkel` | ergänzende Bedrohungs- und Spielregeln |
-| `Geschmeidige Geschäfte` | soziale Regeln, Connections und Lebensstile |
-| `Schattenkompendium` | Charakteroptionen und ergänzende Regeln |
-| `Vollgas` | Fahrzeuge, Drohnen, Riggerkontrolle und Autosofts |
+Gemeinsame Pipeline:
 
-- **Bestätigter Fehler:** Regeltext und Implementierung widersprechen sich eindeutig.
-- **Prüfpunkt:** Implementierung ist verdächtig, aber Edition, Erweiterung oder Kontext sind noch nicht eindeutig.
-- **Architekturabweichung:** Ergebnis kann korrekt sein, wird aber außerhalb der zuständigen Schicht rekonstruiert.
+```text
+HTML-Button
+  -> rolls/popup.js
+  -> rolls/definition-resolver.js
+  -> rolls/context.js
+  -> rolls/probe.js
+  -> rolls/dice.js
+  -> rolls/display.js
+  -> sheet-sr6probe
+```
 
-Regelbefunde werden im passenden Fach-Epic unter `docs/refactoring/` geführt.
+- `popup.js` sammelt temporäre Wurfoptionen.
+- `definition-resolver.js` wählt eine spezifische Definition vor dem Fallback.
+- `context.js` lädt benötigte persistente Werte.
+- `probe.js` orchestriert Domain-Ergebnis, Popupmodifikatoren und Kontextzeilen.
+- `dice.js` berechnet finalen Pool, Würfel, Erfolge, Patzer, Edge-Effekte und Schicksalswürfel.
+- `display.js` gruppiert typisierte Rows und schreibt Templatefelder.
+- `rolltemplate-sr6probe.html` stellt nur das gelieferte View-Modell dar.
 
-## Bekannte Architekturabweichungen
+## Domain-Struktur
 
-Der gewünschte Datenfluss ist noch nicht überall einheitlich umgesetzt:
+| Domäne | Calculation | Rolls |
+| --- | --- | --- |
+| Attribute | `domains/attributes/calculation.js` | `domains/attributes/rolls.js` |
+| Fertigkeiten | `domains/skills/calculation.js` | `domains/skills/rolls.js` |
+| Kampf | `domains/combat/calculation.js` | `domains/combat/rolls.js` |
+| Magie | `domains/magic/calculation.js` | `domains/magic/rolls.js` |
+| Matrix | `domains/matrix/calculation.js` | `domains/matrix/rolls.js` |
+| Rigging | `domains/rigging/calculation.js` | `domains/rigging/rolls.js` |
+| Ausrüstung | `domains/equipment/calculation.js` | `domains/equipment/rolls.js` |
+| Biographie/SIN | `domains/biography/calculation.js` | `domains/biography/rolls.js` |
 
-- `probe.js` und `display.js` enthalten noch domänenspezifische Rekonstruktion und Gruppierung.
-- Teile der Rolltemplate-Gruppierung hängen von menschenlesbaren Labels und Deduplizierung ab.
-- HTML-Rollbuttons transportieren teilweise noch fachliche Formeln im alten `template:default`-Format, obwohl die Worker-Ausgabe `sheet-sr6probe` nutzt.
-- Das globale Roll-Popup und die Matrixhandlungen sind große statische Dateien mit wiederholten Slots bzw. Zeilen.
-- Fallback-Roll-Definitionen können fehlende spezifische Definitionen verdecken.
-- Es gibt Build-/Syntaxprüfungen, aber keine automatisierten Tests für Regelberechnungen und Rolltemplate-Spuren.
-- Einige vorhandene Partials sind nicht aktiv eingebunden; Dateiexistenz allein bedeutet keine aktive UI.
+Die Pfade sind relativ zu `src/workers/`.
 
-Diese Punkte werden nicht in einem Gesamtumbau gelöst. Der operative Plan liegt in kleinen Epics unter `docs/refactoring/`.
+## Persistente Berechnung
 
-## Definition für neue Funktionen
+`src/workers/core/register.js` registriert Sheet-Events. `recomputeAll` liest die benötigten Attribute, ruft Domain-Calculations in definierter Reihenfolge auf und schreibt Updates gesammelt mit `setAttrsSilent`.
 
-Eine neue oder überarbeitete Funktion ist architektonisch vollständig, wenn:
+Reihenfolge:
 
-1. die UI nur Eingaben und Aktion beschreibt
-2. genau ein Calculation-Modul die Formel besitzt
-3. die Calculation benannte Komponenten und Gesamtwert liefert
-4. die Roll-Definition denselben Wert verwendet
-5. das Rolltemplate diese Komponenten ohne Neuberechnung darstellt
-6. ein Regressionstest oder eine konkrete Roll20-Testmatrix den Ablauf absichert
+1. Attribute
+2. Fertigkeiten
+3. Matrix
+4. Kampf
+5. Zustandsmonitor/Header
+6. Magie
+7. Rigging
+
+Repeating-Domänen besitzen zusätzliche gezielte Synchronisierungen für Fertigkeiten, Panzerung, Primärwaffen und Fahrzeuge. Listener müssen idempotent bleiben und dürfen keine Chat-Rolls auslösen.
+
+## Roll-Definitionen
+
+Die Registry in `src/workers/rolls/definitions/registry.js` setzt die Definitionen zusammen. Die Reihenfolge ist Teil des Verhaltens: spezifische Domain-Definitionen stehen vor `fallback.js`.
+
+Die Laufzeitvalidierung prüft Struktur und doppelte IDs. Automatische Domain-Tests sichern die wichtigsten Formeln und spezifischen Rollpfade.
+
+## Rolltemplate-View-Modell
+
+Das Basistemplate kennt neutrale Felder:
+
+- Header und Subject
+- Pool und Ergebnis
+- Würfelchips
+- Edge-Aktion
+- Kontextzeilen
+- Info-Gruppen
+- Debug-Gruppen
+
+Stabile `groupKey`- und `componentId`-Werte identifizieren Berechnungsgruppen. Sichtbare Überschriften sind Darstellung, nicht Identität. Explizite Aliase führen fachlich gleiche Gruppen zusammen.
+
+Roll20-bedingte feste Grenzen:
+
+- 9 Kontextzeilen
+- 2 Info-Gruppen je Kontextzeile
+- 5 Pool-Info-Gruppen
+- 8 Debug-Gruppen
+- 20 sichtbare Würfelchips
+
+Diese Grenzen werden nur bei einem konkreten Datenverlust erweitert.
+
+## HTML und CSS
+
+`src/html/charactersheet.html` ist der HTML-Entry. Alle 111 aktuell gebauten HTML-/Worker-Includes sind von dort erreichbar; es gibt keine inaktiven HTML-Source-Partials.
+
+Tabs liegen unter `src/html/partials/tabs/<tab>/`. Runtime-Markup enthält nur Roll-Popup und Rolltemplate.
+
+CSS wird gemäß `src/css/modules/manifest.json` gebündelt. Gemeinsame Controls bleiben in Shared-Modulen; echte Tab-Sonderfälle liegen unter `src/css/modules/tabs/<tab>/index.css`. Kanonische Controls stehen in `docs/ui-patterns.md`.
+
+## i18n
+
+`src/i18n/translation.json` ist die flache deutsche Roll20-Übersetzungsquelle. HTML referenziert Keys über `data-i18n` und `data-i18n-title`. Ein Node-Test stellt sicher, dass alle statischen Referenzen existieren.
+
+Es gibt keinen eigenen Browser-Sprachumschalter. Weitere Sprachen erfordern eigene vollständige Roll20-Übersetzungsdateien; sie werden nicht durch unvollständige Runtime-Dictionaries simuliert.
+
+## Build
+
+`npm run build`:
+
+1. prüft HTML-/Worker-Includes
+2. prüft CSS-Manifest und Moduldateien
+3. löst HTML-Includes auf
+4. bündelt CSS in Manifest-Reihenfolge
+5. bündelt Sheet Worker
+6. schreibt die flache Roll20-Übersetzung
+7. kopiert Bildassets
+
+Build-Output unter `output/` ist abgeleitet und wird nie manuell geändert.
+
+## Tests
+
+`npm test` führt kleine Node-Tests ohne zusätzliche Testdependency aus. Abgedeckt sind:
+
+- Calculation-Vertrag und Trace
+- Attribute/Fertigkeiten
+- Kampf
+- Magie
+- Matrix
+- Rigging
+- Ausrüstung/Biographie
+- i18n-Referenzen
+- Rolltemplate-Gruppierung und Würfeldarstellung
+
+Die Roll20-Sandbox bleibt für Layout, Persistenz, Repeating Sections, Popup, Chat-Rendering und Plattformverhalten erforderlich.
+
+## Bewusste Kompatibilitätsgrenzen
+
+- `probe.js` bleibt die zentrale Orchestrierung für fachliche Sonderergebnisse; Formeln sollen dort nur konsumiert, nicht parallel erfunden werden.
+- `display.js` besitzt einen Label-Fallback für historische Rows. Neue und migrierte Berechnungskomponenten verwenden typisierte IDs.
+- Popup und Rolltemplate verwenden feste statische Slots, weil Roll20 keine beliebige dynamische Template-Engine bereitstellt.
+- Persistente Altattribute werden nicht allein wegen fehlender aktueller UI gelöscht.

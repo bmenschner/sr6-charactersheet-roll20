@@ -2,25 +2,19 @@
 
 ## Zweck
 
-Dieses Repository enthält ein deutsches **Shadowrun-6-Character-Sheet für Roll20**.
+Dieses Repository enthält ein deutsches Shadowrun-6-Character-Sheet für Roll20. Es ist keine klassische Web-App: Roll20 speichert Charakterdaten über HTML-Feldnamen und führt Sheet Worker in einer eingeschränkten Laufzeit aus.
 
-Dieses Projekt ist **keine klassische Web-App**. Änderungen müssen zuerst an Roll20-Kompatibilität, Datenstabilität und bestehender Charakterpersistenz gemessen werden.
+Prioritäten:
 
-Ziele:
+1. bestehende Charakterdaten schützen
+2. Roll20-Kompatibilität erhalten
+3. SR6-Regeln nachvollziehbar abbilden
+4. Source-first und domänennah arbeiten
+5. kleine, überprüfbare Änderungen bevorzugen
 
-* Roll20-kompatibles Sheet erhalten
-* bestehende Charakterdaten nicht beschädigen
-* SR6-Mechaniken nachvollziehbar abbilden
-* Source-first arbeiten
-* kleine, überprüfbare Änderungen bevorzugen
+## Geltung
 
----
-
-## Geltungsbereich
-
-Diese Datei gilt global für das gesamte Repository.
-
-Bereichsspezifische Zusatzregeln liegen in:
+Diese Datei gilt repositoryweit. Bereichsregeln:
 
 ```text
 src/html/AGENTS.override.md
@@ -29,77 +23,45 @@ src/workers/AGENTS.override.md
 src/i18n/AGENTS.override.md
 ```
 
-Ausführliche Erläuterungen und Beispiele stehen in:
+Weitere operative Dokumente:
 
 ```text
+docs/architecture.md
+docs/architecture-guidelines.md
+docs/path-map.md
 docs/agent-guidelines.md
+docs/ui-patterns.md
 ```
 
-Bei Widersprüchen gilt:
+Bei Widersprüchen gilt die nähere `AGENTS.override.md` vor dieser Datei. Aktive Source- und Build-Dateien sind die Wahrheit über das aktuelle Verhalten; widersprechende Doku wird im selben Änderungsschritt korrigiert. `docs/archive/**` ist nur historisch.
 
-1. nähere `AGENTS.override.md`
-2. diese `AGENTS.md`
-3. `docs/architecture.md`
-4. `docs/path-map.md`
-5. aktuelle Source-Dateien unter `src/`
-6. `README.md`
-7. `docs/archive/**` nur historisch
+## Architekturvertrag
 
----
-
-## Wichtigste Regeln
-
-1. **Roll20-Kompatibilität hat Vorrang vor moderner Webarchitektur.**
-2. **Source-Dateien ändern, nicht generierten Output manuell bearbeiten.**
-3. **Bestehende Roll20-Feldnamen nicht ohne ausdrückliche Freigabe ändern.**
-4. **Keine Frameworks, keine große Toolchain-Änderung, keine unnötigen Dependencies.**
-5. **Sichtbare UI-Texte über i18n pflegen.**
-6. **Build ausführen oder Nichtausführung explizit nennen.**
-7. **Keine Tests behaupten, die nicht ausgeführt wurden.**
-8. **Kleine, domänennah begrenzte Änderungen statt großer Refactorings.**
-
-## Verbindlicher Implementierungsfluss
-
-Neue und überarbeitete Funktionen folgen immer diesem Datenfluss:
+Neue und überarbeitete Funktionen folgen:
 
 ```text
 UI -> Calculation -> Rolltemplate
 ```
 
-* **UI** erfasst persistente Eingaben und löst eine fachliche Aktion aus. Sie enthält keine zweite Berechnung derselben Regel.
-* **Calculation** ist die einzige Quelle für abgeleitete Werte und Würfelpoolformeln. Sie liefert zusätzlich menschenlesbare Berechnungskomponenten.
-* **Rolltemplate** stellt Ergebnis und Berechnungskomponenten dar. Es rekonstruiert oder korrigiert keine Regelberechnung.
+- **UI** erfasst Werte und löst Aktionen aus. Sie besitzt keine zweite Kopie der Formel.
+- **Calculation** ist die fachliche Quelle. Sie liefert Gesamtwert und benannte Komponenten.
+- **Rolltemplate** präsentiert Ergebnis und Komponenten. Es berechnet keine Regel neu.
 
-Roll-Definitionen und die bestehende Roll-Pipeline bilden den Übergang zwischen Calculation und Rolltemplate. Das ist ein Projektvertrag, keine Aufforderung für ein neues Framework oder eine neue Dependency.
+Domäneneinstiege liegen unter `src/workers/domains/<domain>/calculation.js` und `rolls.js`. Gemeinsame Calculation-Verträge liegen unter `src/workers/framework/`. Details stehen in `docs/architecture-guidelines.md`.
 
-Abweichungen von diesem Fluss werden im passenden kleinen Refactoring-Epic unter `docs/refactoring/` dokumentiert und domänenweise behoben.
+## Source und Output
 
-## Lokale Regelquellen
-
-Die vollständigen lokalen Regeltexte liegen als `docs/Shadowrun 6D - *.txt` vor. Bei Regeländerungen:
-
-1. betroffene Regel im passenden Werk nachschlagen
-2. Werk und Abschnitt oder Seitenkontext in der Arbeitsdokumentation nennen
-3. Implementierung und Rolltemplate-Ausgabe gemeinsam prüfen
-4. Regeltext nicht großflächig in Repository-Dokumente kopieren
-
-Die Regeldateien sind lokale Arbeitsquellen und sollen über `.gitignore` nicht veröffentlicht werden. Acht zusätzliche Volltexte sind bereits ignoriert; `docs/Shadowrun 6D - Grundregelwerk 2024.txt` ist historisch noch getrackt. Ein `.gitignore`-Eintrag entfernt keine bereits getrackte Datei.
-
----
-
-## Projektstruktur
-
-Primäre Source-Dateien:
+Ändern:
 
 ```text
-src/html/       Sheet-Struktur, Tabs, Inputs, Buttons, RollTemplates
-src/css/        Styling und CSS-Module
-src/workers/    Sheet Worker, Compute-, Roll- und UI-Logik
-src/i18n/       Übersetzungen
+src/html/       HTML, Tabs, Inputs, Buttons, Rolltemplate
+src/css/        CSS-Module
+src/workers/    Calculation, Rolls, UI-Worker, Registrierung
+src/i18n/       deutsche Roll20-Übersetzung
 src/assets/     Assets
 ```
 
-Generierte Roll20-Artefakte:
+Generiert:
 
 ```text
 output/charactersheet.html
@@ -108,20 +70,11 @@ output/sheet_workers.js
 output/translation.json
 ```
 
-Regeln für `output/`:
-
-* niemals manuell editieren
-* nur durch Build aktualisieren
-* wenn `output/` geändert ist, muss der Source-Change dazu existieren
-* keine Patches akzeptieren, die nur generierten Output ändern
-
----
+`output/` niemals manuell bearbeiten. Änderungen dort müssen aus `npm run build` und einem passenden Source-Change stammen.
 
 ## Roll20-Persistenz
 
-Roll20 speichert Charakterdaten über Feldnamen. Diese Namen sind Teil des Datenmodells.
-
-Nicht ohne ausdrückliche Freigabe ändern:
+Diese Namen sind Datenschnittstellen und werden nicht ohne ausdrückliche Freigabe geändert:
 
 ```text
 attr_*
@@ -130,261 +83,80 @@ roll_*
 repeating_*
 ```
 
-Besonders kritisch:
-
-* bestehende `attr_*`-Namen
-* Namen von `repeating_*`-Sektionen
-* gespeicherte Checkboxen, Selects, Inputs und Textareas
-* semantische Bedeutung vorhandener Felder
-
-Wenn ein Feld ersetzt werden muss:
+Wenn ein persistentes Feld ersetzt werden muss:
 
 1. altes Feld weiter lesen
-2. neues Feld schreiben
-3. Fallback für bestehende Charaktere erhalten
-4. Migration oder Initialisierung dokumentieren
-5. alte Felder nicht ohne Freigabe entfernen
+2. neues Feld mit defensivem Default ergänzen
+3. bestehenden Charakteren einen Fallback geben
+4. Migration dokumentieren und testen
+5. alten Pfad erst nach ausdrücklicher Freigabe entfernen
 
----
+## Regeländerungen
 
-## Änderungskategorien
+Lokale Volltexte liegen unter `docs/Shadowrun 6D - *.txt` und sind per `.gitignore` ausgeschlossen. Bei Regelarbeit:
 
-Jede Aufgabe vor der Umsetzung einordnen.
+1. betroffene Domäne bestimmen
+2. Regel im passenden Werk prüfen
+3. Werk und Abschnitt/Seitenkontext nennen
+4. UI, Calculation und Rolltemplate gemeinsam verfolgen
+5. bestätigten Fehler von Auslegung oder Erweiterungsregel trennen
 
-### UI-only
+Regeltexte nicht großflächig in Repository-Dokumente kopieren.
 
-Beispiele:
+## Arbeitsregeln
 
-* Layout
-* Tabs
-* Labels
-* Hilfetexte
-* Styling
+- vorhandene Patterns und Domain-Helper wiederverwenden
+- keine Frameworks, neuen Bundler oder Runtime-Dependencies ohne Freigabe
+- keine DOM-APIs in Sheet Workern
+- keine globale Formatierung oder unrelated Cleanup-Änderungen
+- sichtbare statische UI-Texte über `src/i18n/translation.json`
+- keine toten Pfade, Platzhalter-Abstraktionen oder parallelen Formeln einführen
+- große Dateien nicht ohne konkreten Nutzen aufteilen
+- bei Rolltemplate-Infos die ganze Pipeline prüfen: Row-Erzeugung, Gruppen-ID, Label-Transformation, Dedupe und finales Templatefeld
+- Änderungen, die der User zurücksetzen lässt, nur auf den eindeutig genannten Stand zurückführen; keine benachbarten Änderungen erraten
 
-Prüfen:
+## Prüfung
 
-* keine Feldnamenänderung
-* i18n berücksichtigt
-* Roll20-kompatibles HTML/CSS
-* keine unbeabsichtigten Auswirkungen auf andere Tabs
-
-### Data model
-
-Beispiele:
-
-* neue `attr_*`-Felder
-* neue gespeicherte Werte
-* neue `repeating_*`-Sektionen
-
-Prüfen:
-
-* Rückwärtskompatibilität
-* Defaults
-* Initialisierung
-* Migration/Fallback
-* bestehende Charakterdaten
-
-### Compute
-
-Beispiele:
-
-* abgeleitete Werte
-* Poolberechnung
-* Monitorberechnung
-* Zustandsmodifikatoren
-
-Prüfen:
-
-* Eingabefelder
-* Ausgabefelder
-* Trigger
-* manuelle Overrides
-* Recompute-Nebenwirkungen
-
-### Roll logic
-
-Beispiele:
-
-* Würfelpools
-* Edge
-* Glitch/Critical Glitch
-* RollTemplates
-* Chat-Ausgabe
-
-Prüfen:
-
-* sichtbare und nachvollziehbare Rollkomponenten
-* keine versteckte Persistenz
-* korrekte Modifikatoren
-* konsistente Template-Ausgabe
-* bei Rolltemplate-Infofenstern die komplette Anzeige-Pipeline prüfen: Row-Erzeugung, Gruppierung, Label-Transformation, Dedupe und final sichtbare Info-Ausgabe
-
-### Build/Tooling
-
-Beispiele:
-
-* Build-Skripte
-* Include-System
-* CSS-Manifest
-* Watch-/Dev-Tools
-
-Prüfen:
-
-* keine unnötige Toolchain-Komplexität
-* keine neue Dependency ohne Freigabe
-* `npm run build`
-
----
-
-## SR6-Domänen
-
-Bei Spielmechanik zuerst die betroffene Domäne bestimmen:
-
-```text
-Attribute
-Fertigkeiten
-Spezialisierungen / Expertisen
-Edge
-Kampf
-Schaden
-Zustandsmonitore
-Magie
-Resonanz
-Matrix
-Rigging
-Fahrzeuge
-Drohnen
-Ausrüstung
-Waffen
-Panzerung
-Biographie
-Einstellungen
-```
-
-Vor Änderungen klären:
-
-* Ist es UI, Datenmodell, Compute, Roll-Logik oder Tooling?
-* Welche `attr_*`-Felder sind betroffen?
-* Welche `repeating_*`-Sektionen sind betroffen?
-* Gibt es manuelle Overrides?
-* Wird ein Wert gespeichert, angezeigt oder nur temporär für einen Wurf verwendet?
-* Hat die Änderung Auswirkungen auf andere Domänen?
-
-Domänengrenzen nicht unbeabsichtigt vermischen, insbesondere:
-
-* Charakterwerte vs. Fahrzeugwerte
-* physischer vs. geistiger Schaden
-* Zustandsmonitor vs. Zustandsmodifikator
-* Ausrüstungseintrag vs. aktiver Würfelpool
-* UI-Anzeige vs. Berechnungslogik
-* manuelle vs. automatische Modifikatoren
-
----
-
-## Build und Prüfung
-
-Nach Source-Änderungen grundsätzlich ausführen:
+Nach Worker-/Calculation-/Rolländerungen:
 
 ```bash
 npm test
 npm run build
+git diff --check
+node --check output/sheet_workers.js
 ```
 
-Bei HTML-Include-Änderungen:
+Zusätzlich bei HTML-Includes:
 
 ```bash
 npm run lint:includes
 ```
 
-Bei CSS-Modul-Änderungen:
+Zusätzlich bei CSS:
 
 ```bash
 npm run lint:css-modules
 ```
 
-Wenn ein erwartetes Kommando nicht ausgeführt wurde, in der Antwort explizit schreiben:
+`npm run build` führt beide Lints bereits aus. Automatische Tests ersetzen keinen Roll20-Sandbox-Test. Wenn Roll20 nicht geprüft wurde, ausdrücklich nennen.
 
-```text
-Nicht ausgeführt:
-- <Kommando> — <Grund>
-```
-
-Beispiel:
-
-```text
-Nicht ausgeführt:
-- npm run build — Dependencies lokal nicht installiert.
-- Roll20-Sandbox-Test — kein Zugriff auf Roll20-Testkampagne.
-```
-
----
-
-## Manuelle Roll20-Prüfung
-
-Bei Änderungen an HTML, CSS, Workern, Rolls oder Templates nach Möglichkeit in Roll20 prüfen:
-
-* Sheet lädt ohne Fehler
-* Tabs funktionieren
-* Inputs speichern Werte
-* Repeating Sections funktionieren
-* berechnete Werte aktualisieren sich
-* Roll-Buttons erzeugen korrekte Chat-Ausgabe
-* RollTemplates sehen korrekt aus
-* i18n-Texte erscheinen korrekt
-* bestehende Charakterdaten bleiben erhalten
-
-Wenn kein Roll20-Test möglich war, muss das genannt werden.
-
----
-
-## Abhängigkeiten und Toolchain
-
-Nicht ohne ausdrückliche Freigabe:
-
-* React, Vue, Svelte, Angular oder andere Frameworks einführen
-* TypeScript-Migration starten
-* neuen Bundler einführen
-* neue Runtime-Abhängigkeiten hinzufügen
-* globale Formatierung des Repositories durchführen
-* Build-Konzept grundlegend ändern
-
-Bestehende Skripte und Projektkonventionen bevorzugen.
-
----
-
-## Code-Stil
-
-* kleine, gezielte Änderungen
-* bestehenden Stil respektieren
-* keine unrelated cleanup changes
-* keine großflächige Umformatierung
-* klare, domänennahe Namen
-* Kommentare nur für relevante Roll20-/SR6-Sonderfälle
-* keine Debug-Ausgaben stehen lassen
-* keine TODOs ohne Kontext
-* keine toten Codepfade einführen
-
----
+Die vollständige manuelle Regression steht in `docs/refactoring/roll20-test-overview.md`.
 
 ## Antwortformat
 
-### Bei Code-Änderungen
+Bei Codeänderungen:
 
 ```md
 ## Plan
-
 - ...
 
 ## Änderungen
-
 - ...
 
 ## Betroffene Dateien
-
 - `path/to/file`
 
 ## Test
-
 Ausgeführt:
 - ...
 
@@ -392,57 +164,33 @@ Nicht ausgeführt:
 - ...
 
 ## Hinweise / Risiken
-
 - ...
 ```
 
-### Bei Analyse oder Review ohne Codeänderung
+Bei Analyse ohne Codeänderung:
 
 ```md
 ## Befund
-
 ...
 
 ## Risiken
-
 ...
 
 ## Empfehlung
-
 ...
 
-## Nächste Schritte
-
-...
-```
-
-Wenn keine Dateien geändert wurden:
-
-```text
 Keine Dateien geändert.
 ```
 
----
+Keine Prüfung behaupten, die nicht ausgeführt wurde.
 
 ## Definition of Done
 
-Eine Änderung gilt erst als abgeschlossen, wenn:
-
-* der Scope eingehalten wurde
-* nur notwendige Dateien geändert wurden
-* keine Roll20-Feldnamen unbeabsichtigt geändert wurden
-* i18n berücksichtigt wurde
-* `npm run build` erfolgreich war oder Nichtausführung begründet wurde
-* `output/` nur durch Build verändert wurde
-* Roll20-Auswirkungen beschrieben wurden
-* Risiken und offene Punkte genannt wurden
-
----
-
-## Leitlinie
-
-Dieses Projekt verwaltet langlebige Roll20-Charakterdaten.
-
-Deshalb gilt:
-
-**Stabilität, Rückwärtskompatibilität und nachvollziehbare SR6-Mechanik sind wichtiger als moderne Webarchitektur oder kosmetische Refactorings.**
+- Scope eingehalten
+- keine persistente Schnittstelle unbeabsichtigt geändert
+- Formula nur in der zuständigen Calculation-Schicht
+- Rolltemplate-Ausgabe aus derselben Berechnungsspur
+- i18n berücksichtigt
+- Tests und Build erfolgreich oder Nichtausführung begründet
+- `output/` nur durch Build verändert
+- Roll20-Testfälle genannt

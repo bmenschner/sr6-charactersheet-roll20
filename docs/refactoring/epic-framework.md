@@ -1,6 +1,6 @@
 # Epic: Framework-Vertrag und Regressionstests
 
-Status: Referenzimplementierung abgeschlossen; weitere Domänenmigration erfolgt in den Fach-Epics.
+Status: abgeschlossen; alle geplanten Domänen besitzen Calculation- und Roll-Einstiege.
 
 ## Ziel
 

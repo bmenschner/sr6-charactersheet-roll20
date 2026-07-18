@@ -74,4 +74,4 @@ Reihenfolge der wirksamen Modifikatoren im Wurf:
 2. `*_roll_modifikator`
 3. Popup-/Monitor-/Edge-Modifikatoren aus der jeweiligen Probe
 
-Der `*_roll_modifikator` darf nicht in `compute/*` zurueckschreiben und veraendert den angezeigten berechneten Sheet-Wert nicht.
+Der `*_roll_modifikator` darf nicht in `domains/*/calculation.js` zurueckschreiben und veraendert den angezeigten berechneten Sheet-Wert nicht.
