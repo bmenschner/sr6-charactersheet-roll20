@@ -1,5 +1,7 @@
 # Epic: UI, Patterns und i18n
 
+Status: Patterns inventarisiert und i18n-Referenzen automatisiert geprüft; Roll20-Sichtprüfung ausstehend.
+
 ## Ziel
 
 Das Sheet erhält eine homogene Oberfläche aus vorhandenen Patterns. Dieses Epic ändert keine Regeln und keine persistente Feldsemantik.
@@ -36,3 +38,11 @@ Das Sheet erhält eine homogene Oberfläche aus vorhandenen Patterns. Dieses Epi
 - Normal-/Editieransicht bewahren Daten und Rollbuttons
 - Desktop- und schmale Roll20-Ansicht überlappen nicht
 - UI-Änderungen verändern keine Calculation
+
+## Umsetzung
+
+- `docs/ui-patterns.md` nennt für jedes gemeinsame Control ein aktives kanonisches Beispiel.
+- Alle HTML-Partials unter `src/html/` wurden gegen den Include-Graph geprüft; es gibt keine inaktiven Source-Partials.
+- Ein Node-Test prüft alle statischen `data-i18n`- und `data-i18n-title`-Referenzen gegen `src/i18n/translation.json`.
+- Bestehende Controls und Layouts wurden nicht kosmetisch neu gebaut, weil kein konkreter Funktions- oder Konsistenzfehler vorlag.
+- Hardcodierte technische Rolltemplate-Texte und `aria-label`-Fallbacks bleiben bestehen, bis Roll20 ihre Lokalisierung im jeweiligen Kontext zuverlässig unterstützt.

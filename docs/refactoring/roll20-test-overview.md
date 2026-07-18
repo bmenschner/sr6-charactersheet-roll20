@@ -118,6 +118,12 @@ Statusmarkierungen:
 - [ ] Pool über 20 Würfel: maximal 20 Chips werden dargestellt, ohne das Template-Layout zu beschädigen.
 - [ ] Edge-Button öffnet weiterhin den Edge-nach-dem-Wurf-Dialog und verwendet den richtigen Charakter.
 
-## Noch folgendes Epic
+## Epic 9: UI und i18n
 
-Die Testfälle für UI und i18n werden mit dem letzten Epic ergänzt.
+- [ ] Jeden Tab einmal in Normal- und Editieransicht öffnen; Umschalten verändert keine gespeicherten Werte.
+- [ ] Fertigkeiten und Matrixhandlungen ausblenden, neu laden und im Editiermodus wieder einblenden.
+- [ ] Je eine leere und eine vollständig befüllte Repeating-Zeile in Kampf, Magie, Matrix, Rigging, Ausrüstung und Biographie prüfen.
+- [ ] Stepper, Dice-Button, Roll-Modifikator, Select, Checkbox und Notiz-Popup tabübergreifend vergleichen.
+- [ ] Desktopbreite und schmale Roll20-Sheetbreite: keine überlappenden Labels, Inputs, Select-Pfeile oder Rollbuttons.
+- [ ] Deutsche UI-Texte erscheinen vollständig; keine sichtbaren i18n-Keys oder leeren Labels.
+- [ ] Alle Tabs, der Roll-Popup und das Rolltemplate bleiben nach dem Build bedienbar.
