@@ -26,6 +26,18 @@ Diese Guidelines sollen helfen, Änderungen sicher einzuordnen und typische Agen
 
 ## Empfohlener Arbeitsablauf
 
+### Verbindlicher Datenfluss
+
+Für jede fachliche Funktion gilt:
+
+```text
+UI -> Calculation -> Rolltemplate
+```
+
+Die UI sammelt Eingaben. Das zuständige Compute-Modul besitzt die Formel. Die Roll-Pipeline übernimmt den berechneten Wert und seine benannten Komponenten. Das Rolltemplate präsentiert diese Daten, ohne die Formel anhand von Labels oder Gesamtwerten neu zusammenzusetzen.
+
+Vor einer Regeländerung ist der passende lokale Regeltext unter `docs/Shadowrun 6D - *.txt` zu prüfen. In Befunden genügt ein Verweis auf Werk und Abschnitt; lange Regelpassagen werden nicht in die Doku kopiert.
+
 ### 1. Auftrag einordnen
 
 Vor Änderungen klären:

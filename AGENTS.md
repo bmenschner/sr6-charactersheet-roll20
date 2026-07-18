@@ -58,6 +58,33 @@ Bei Widersprüchen gilt:
 7. **Keine Tests behaupten, die nicht ausgeführt wurden.**
 8. **Kleine, domänennah begrenzte Änderungen statt großer Refactorings.**
 
+## Verbindlicher Implementierungsfluss
+
+Neue und überarbeitete Funktionen folgen immer diesem Datenfluss:
+
+```text
+UI -> Calculation -> Rolltemplate
+```
+
+* **UI** erfasst persistente Eingaben und löst eine fachliche Aktion aus. Sie enthält keine zweite Berechnung derselben Regel.
+* **Calculation** ist die einzige Quelle für abgeleitete Werte und Würfelpoolformeln. Sie liefert zusätzlich menschenlesbare Berechnungskomponenten.
+* **Rolltemplate** stellt Ergebnis und Berechnungskomponenten dar. Es rekonstruiert oder korrigiert keine Regelberechnung.
+
+Roll-Definitionen und die bestehende Roll-Pipeline bilden den Übergang zwischen Calculation und Rolltemplate. Das ist ein Projektvertrag, keine Aufforderung für ein neues Framework oder eine neue Dependency.
+
+Abweichungen von diesem Fluss werden im passenden kleinen Refactoring-Epic unter `docs/refactoring/` dokumentiert und domänenweise behoben.
+
+## Lokale Regelquellen
+
+Die vollständigen lokalen Regeltexte liegen als `docs/Shadowrun 6D - *.txt` vor. Bei Regeländerungen:
+
+1. betroffene Regel im passenden Werk nachschlagen
+2. Werk und Abschnitt oder Seitenkontext in der Arbeitsdokumentation nennen
+3. Implementierung und Rolltemplate-Ausgabe gemeinsam prüfen
+4. Regeltext nicht großflächig in Repository-Dokumente kopieren
+
+Die Regeldateien sind lokale Arbeitsquellen und sollen über `.gitignore` nicht veröffentlicht werden. Acht zusätzliche Volltexte sind bereits ignoriert; `docs/Shadowrun 6D - Grundregelwerk 2024.txt` ist historisch noch getrackt. Ein `.gitignore`-Eintrag entfernt keine bereits getrackte Datei.
+
 ---
 
 ## Projektstruktur

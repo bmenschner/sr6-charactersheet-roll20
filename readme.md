@@ -1,89 +1,120 @@
-# SR6 Roll20 Character Sheet (Lokalworkflow)
+# SR6 Character Sheet für Roll20
 
-## Source und Output
-- Source of Truth:
-  - `src/html/charactersheet.html`
-  - `src/html/partials/**/*` (modulare HTML-Blöcke, per Include eingebunden)
-    - Kopfbereich bewusst flat unter `src/html/partials/shell/kopfbereich*.html`
-  - `src/css/modules/**/*` (modulare Styles, gebündelt via `manifest.json`)
-    - Kopfbereich-CSS unter `src/css/modules/shell/kopfbereich-*.css`
-  - `src/workers/core/**/*, src/workers/compute/**/*, src/workers/rolls/**/*, src/workers/ui/**/*` (modulare Worker-Logik)
-    - Monitor-Header-Logik in `src/workers/compute/header-monitor.js`
-  - `src/i18n/translation.json`
-  - `src/assets/images/*`
-- Generierter Output:
-  - `output/charactersheet.html`
-  - `output/charactersheet.css`
-  - `output/sheet_workers.js`
-  - `output/translation.json` (flaches Roll20-Format)
-  - `output/assets/images/*`
+Dieses Repository enthält ein deutsches Charakter-Sheet für **Shadowrun 6** in Roll20. Es ist keine klassische Web-App: Roll20 speichert Charakterdaten direkt über HTML-Feldnamen und führt Sheet Worker in einer eingeschränkten Laufzeit aus.
 
-## Lokale Skripte
-- `npm run build`
-  - führt zuerst `lint:includes` aus
-  - baut danach `output/charactersheet.html` aus `src/html/charactersheet.html` zusammen
-    - Include-Syntax: `<!-- @include partials/pfad/datei.html -->`
-  - bündelt CSS aus `src/css/modules/manifest.json` nach `output/charactersheet.css`
-  - kopiert die übrigen Source-Dateien aus `src/` nach `output/`
-  - kopiert statische Bildassets aus `src/assets/images/` nach `output/assets/images/`
-- `npm run lint:includes`
-  - prüft Includes rekursiv auf:
-    - fehlende Dateien
-    - zyklische Includes
-    - Includes außerhalb von `src/html`, `src/i18n`, `src/workers`
-- `npm run lint:css-modules`
-  - prüft das CSS-Modulmanifest auf:
-    - ungültige/fehlende Einträge
-    - Duplikate
-    - nicht gelistete CSS-Module
-- `npm run watch` (oder `npm run dev`)
-  - beobachtet `src/` rekursiv
-  - führt bei Änderungen automatisch den Build erneut aus
-- `npm run dev`
-  - führt zuerst `lint:includes` aus
-  - startet danach den Watch-Modus
-- `npm run browser` (optional)
-  - startet Chromium lokal mit einem separaten Projekt-Profilordner:
-    - `.local/chromium-profile-roll20`
-  - Login und Extension-Setup bleiben manuell
+Darum stehen Datenstabilität, Roll20-Kompatibilität und nachvollziehbare Regelberechnungen vor modernen Frameworks oder großen Umbauten.
 
-## Roll20 Deploy-Flow (lokal)
+## Was das Sheet abdeckt
+
+Die aktive Oberfläche besteht aus diesen Tabs:
+
+- Attribute & Fertigkeiten
+- Kampf
+- Magie
+- Matrix
+- Rigging
+- Ausrüstung
+- Biographie
+- Einstellungen
+
+Alle Würfe sollen demselben Ablauf folgen:
+
+```text
+UI -> Calculation -> Rolltemplate
+```
+
+Die UI erfasst Werte und startet Aktionen. Die Calculation-Schicht berechnet abgeleitete Werte und Würfelpools. Das gemeinsame `sheet-sr6probe`-Rolltemplate zeigt Ergebnis und Berechnungsquellen an.
+
+## Schnellstart
+
+Voraussetzung ist eine lokale Node.js-/npm-Installation.
+
+```bash
+npm run build
+```
+
+Der Build erzeugt die Roll20-Dateien unter `output/`:
+
+```text
+output/charactersheet.html
+output/charactersheet.css
+output/sheet_workers.js
+output/translation.json
+```
+
+Für laufende Entwicklung:
+
+```bash
+npm run dev
+```
+
+Optional startet `npm run browser` Chromium mit einem separaten lokalen Roll20-Profil. Anmeldung und Sandbox-Upload bleiben manuell.
+
+## Projektstruktur
+
+```text
+src/html/       Sheet-Struktur, Tabs, Felder, Buttons und Rolltemplate
+src/css/        CSS-Module in der Reihenfolge aus manifest.json
+src/workers/    Compute-, Roll-, UI- und Registrierungslogik
+src/i18n/       sichtbare Texte und Übersetzungen
+src/assets/     Bildassets
+scripts/        Build-, Include- und CSS-Prüfskripte
+output/         generierte Roll20-Artefakte
+docs/           Architektur, Pfadkarte, Regeln und Refactoring-Epics
+```
+
+Die genaue Zuordnung steht in [docs/path-map.md](docs/path-map.md). Der Datenfluss und die Modulgrenzen stehen in [docs/architecture.md](docs/architecture.md).
+
+## Arbeitsregeln
+
+- Änderungen erfolgen in `src/`, nie direkt in `output/`.
+- Bestehende `attr_*`, `act_*`, `roll_*` und `repeating_*` Namen sind persistente Roll20-Schnittstellen.
+- Sichtbare Texte werden über `src/i18n/translation.json` gepflegt.
+- Formeln gehören in die zuständige Calculation-Schicht, nicht in CSS oder das Rolltemplate.
+- Nach Source-Änderungen wird `npm run build` ausgeführt.
+- Regeländerungen werden gegen die lokalen Regelwerke geprüft.
+
+Die vollständigen Regeln für Mitarbeitende und Coding Agents stehen in [AGENTS.md](AGENTS.md) und [docs/agent-guidelines.md](docs/agent-guidelines.md).
+
+## Regelwerke
+
+Lokale Volltexte liegen unter:
+
+```text
+docs/Shadowrun 6D - *.txt
+```
+
+Sie dienen als Arbeitsgrundlage für Regelprüfungen und sollen nicht in Repository-Dokumente kopiert werden. Die zusätzlichen Volltexte sind über `.gitignore` ausgeschlossen. Das Grundregelwerk ist historisch noch getrackt; ein Ignore-Eintrag allein entfernt es nicht aus dem Git-Index. Befunde verweisen auf Werk und Abschnitt oder Seitenkontext.
+
+## Qualitätssicherung
+
+Verfügbare automatische Prüfungen:
+
+```bash
+npm run lint:includes
+npm run lint:css-modules
+npm run build
+git diff --check
+node --check output/sheet_workers.js
+```
+
+Diese Prüfungen validieren Build und Syntax, aber noch nicht die SR6-Formeln. Änderungen an UI, Compute oder Rolls brauchen deshalb zusätzlich einen manuellen Roll20-Sandbox-Test. Der Aufbau kleiner fachlicher Regressionstests ist im Refactoring-Backlog erfasst.
+
+## Refactoring
+
+Refactoring wird nicht in einer einzigen Sammeldatei geplant. [docs/refactoring/README.md](docs/refactoring/README.md) enthält kleine Epics für Framework-Vertrag, UI, Rolltemplate und einzelne Regeldomänen. Jedes Epic wird separat bewertet, umgesetzt und getestet.
+
+## Roll20-Upload
+
+Dieses Repository synchronisiert nicht direkt mit Roll20. Der übliche Ablauf ist:
+
 1. `npm run build`
-2. (optional) `npm run watch` für laufende Änderungen
-3. Roll20 Sheet Sandbox über lokalen Upload/Autouploader auf `output/` aktualisieren
+2. Dateien aus `output/` in die Roll20 Sheet Sandbox laden
+3. betroffene Workflows mit bestehenden und neuen Charakteren testen
 
-Für die Roll20-Sandbox verwende bevorzugt:
-- `output/charactersheet.html`
-- `output/charactersheet.css`
-- `output/sheet_workers.js` (wenn Worker separat gepflegt/geladen werden)
-- `output/translation.json` (flaches Key-Value-Format)
+Weiterführende Roll20-Dokumentation:
 
-## Neue Box hinzufügen (Kurzablauf)
-1. Neue Partial-Datei im passenden Tab-Unterordner anlegen, z. B. `src/html/partials/tabs/allgemein/sections/08-neue-box.html`.
-2. Block in `src/html/charactersheet.html` einhängen:
-   - `<!-- BEGIN BLOCK: Neue Box -->`
-   - `<!-- @include partials/tabs/allgemein/sections/08-neue-box.html -->`
-   - `<!-- END BLOCK: Neue Box -->`
-3. Prüfen: `npm run lint:includes`
-4. Bauen: `npm run build`
-
-## Architektur-Doku
-- `docs/architecture.md`
-- `docs/path-map.md`
-- `docs/refactoring/refactor-data-fields-matrix.md`
-- `docs/refactoring/popup-logic-audit.md`
-- `docs/archive/` (historische, nicht mehr operative Dokumente)
-
-Hinweis:
-- Aeltere Detaildokus wie `adding-a-box`, `worker-flow` oder `ui-patterns` existieren aktuell nicht als eigene Dateien. Die relevanten Informationen sind derzeit in `readme.md`, `docs/architecture.md`, `docs/path-map.md`, `src/css/modules/README.md` und `src/workers/README.md` verteilt.
-
-Hinweis: Dieses Repository aktualisiert Roll20 nicht über Git-Sync, sondern nur lokal über Upload.
-
-## Referenzen
-- https://wiki.roll20.net/Character_Sheets
-- https://wiki.roll20.net/Building_Character_Sheets
-- https://wiki.roll20.net/Character_Sheet_Enhancement
-- https://wiki.roll20.net/Custom_Sheet_Sandbox
-- https://wiki.roll20.net/Character_Sheet/API
-- https://wiki.roll20.net/Roll_Templates
-- https://help.roll20.net/hc/en-us/articles/360037257334-How-to-Make-Roll-Templates
+- [Building Character Sheets](https://wiki.roll20.net/Building_Character_Sheets)
+- [Sheet Worker Scripts](https://wiki.roll20.net/Sheet_Worker_Scripts)
+- [Roll Templates](https://wiki.roll20.net/Roll_Templates)
+- [Custom Sheet Sandbox](https://wiki.roll20.net/Custom_Sheet_Sandbox)
