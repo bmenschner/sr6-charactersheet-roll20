@@ -1,4 +1,4 @@
-// BEGIN MODULE: workers/rolls/definitions/magic.js
+// BEGIN MODULE: workers/domains/magic/rolls
 // Roll-Definitionen fuer Magie: Zauber, Beschwoeren, Magie-Kernwerte und astrale Verteidigungs-/Widerstandsproben.
 const SR6_ROLL_DEFINITIONS_MAGIC = [
 {
@@ -71,4 +71,4 @@ const SR6_ROLL_DEFINITIONS_MAGIC = [
     }),
   },
 ];
-// END MODULE: workers/rolls/definitions/magic.js
+// END MODULE: workers/domains/magic/rolls

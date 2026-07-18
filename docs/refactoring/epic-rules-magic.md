@@ -1,5 +1,7 @@
 # Epic: Rules Refactoring Magie
 
+Status: umgesetzt; Roll20-Sandbox-Prüfung ausstehend.
+
 ## Ziel
 
 Magie-Kernwerte, Zauber, Beschwören, Astralkampf, Foki und Rituale gegen Grundregelwerk und `Arkane Kräfte` prüfen.
@@ -33,3 +35,15 @@ Magie-Kernwerte, Zauber, Beschwören, Astralkampf, Foki und Rituale gegen Grundr
 - Entzug wird genau einmal berechnet und im passenden Infofenster erklärt
 - Astral-Schadenswiderstand folgt der globalen Widerstandsregel
 - Rolltemplate rekonstruiert keine Magieformel
+
+## Umsetzung
+
+- Magieberechnung und Roll-Definitionen liegen unter `src/workers/domains/magic/`.
+- Zauberentzug, direkter/indirekter Kampfzauberschaden und Beschwörungsergebnis sind reine, automatisch getestete Calculation-Funktionen.
+- Beschwören liefert Nettoerfolge, Dienste, Entzug, verbleibenden Entzugsschaden und Schadenstyp aus einer gemeinsamen Berechnung.
+- Astralkampf-Pools und Entzugswiderstand wurden gegen die Tabellen und Abschnitte des Grundregelwerks bestätigt.
+- Astraler Schadenswiderstand verwendet die globale Ausnahme vom Verletzungsmalus.
+
+## Offene Regelgrenze
+
+Kampfzauberschaden benötigt die Nettoerfolge nach der gegnerischen Verteidigungsprobe. Das aktuelle Roll20-Verfahren kennt beim Zauberwurf nur die eigenen Erfolge. Die Calculation-Funktion erwartet fachlich Nettoerfolge; der bestehende Chatablauf übergibt bis zu einem eigenen vergleichenden Wurfablauf weiterhin die eigenen Erfolge als vorläufigen Wert.

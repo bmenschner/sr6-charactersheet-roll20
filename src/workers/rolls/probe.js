@@ -1263,7 +1263,7 @@ function appendSpellDrainDetailRows(rows, resolvedFields, popupState) {
   const areaIncrease = getSpellPopupNumber(popupState, "area_increase");
   const overcast = getSpellPopupNumber(popupState, "overcast");
   const drainOnlyMod = getSpellPopupNumber(popupState, "drain_mod");
-  const modifiedDrain = Math.max(0, baseDrain + popupState.drainMod);
+  const calculation = calculateSpellDrain(baseDrain, areaIncrease, overcast, drainOnlyMod);
 
   rows.push({ label: "Entzug-Basis", value: `${baseDrain}` });
   if (areaIncrease !== 0) {
@@ -1275,7 +1275,7 @@ function appendSpellDrainDetailRows(rows, resolvedFields, popupState) {
   if (drainOnlyMod !== 0) {
     rows.push({ label: "Entzug-Modifikator", value: formatSignedModifier(drainOnlyMod) });
   }
-  rows.push({ label: "Entzug", value: `${modifiedDrain}` });
+  rows.push({ label: "Entzug", value: `${calculation.total}` });
 }
 
 function appendSpellDamageDetailRows(rows, lookupAttr, resolvedFields, popupState, spellSuccesses) {
@@ -1285,8 +1285,9 @@ function appendSpellDamageDetailRows(rows, lookupAttr, resolvedFields, popupStat
   const magicValue = parseNumber(lookupAttr("sr6_magic_magie"));
   const overcast = getSpellPopupNumber(popupState, "overcast");
   const damageOnlyMod = getSpellPopupNumber(popupState, "damage_mod");
-  const baseDamage = spellType === "Indirekt" ? Math.ceil(magicValue / 2) : 0;
-  const finalDamage = Math.max(0, baseDamage + parseNumber(spellSuccesses) + popupState.damageMod);
+  const calculation = calculateCombatSpellDamage(spellType, magicValue, spellSuccesses, overcast, damageOnlyMod);
+  const baseDamage = calculation.components[0].value;
+  const finalDamage = calculation.total;
   const damageType = resolveSpellDamageType(resolvedFields);
 
   rows.push({
@@ -1305,11 +1306,6 @@ function appendSpellDamageDetailRows(rows, lookupAttr, resolvedFields, popupStat
   }
   rows.push({ label: "Schadenstyp", value: damageType });
   rows.push({ label: "Schaden", value: damageType ? `${finalDamage} ${damageType}` : `${finalDamage}` });
-}
-
-function resolveDrainDamageType(remainingDrainDamage, magicValue) {
-  if (parseNumber(remainingDrainDamage) <= 0) return "";
-  return parseNumber(remainingDrainDamage) > parseNumber(magicValue) ? "Körperlich" : "Betäubung";
 }
 
 function resolveSummoningSpiritType(resolvedFields, popupState) {
@@ -1834,16 +1830,23 @@ function runSummoningProbeFromContext(context, lookupAttr, resolvedFields, popup
     edgeOptions
   );
   const spiritComputation = buildFixedPoolComputation(spiritForce * 2);
-  const netHits = summonerComputation.successCount - spiritComputation.successCount;
-  const services = Math.max(0, netHits);
-  const modifiedDrain = Math.max(0, spiritComputation.successCount + effectivePopupState.drainMod);
   const drainComputation = buildProbeComputation(
     lookupAttr,
     "sr6_magic_entzug_widerstand",
     0
   );
-  const drainDamage = Math.max(0, modifiedDrain - drainComputation.successCount);
-  const drainDamageType = resolveDrainDamageType(drainDamage, lookupAttr("sr6_magic_magie"));
+  const outcome = calculateSummoningOutcome(
+    summonerComputation.successCount,
+    spiritComputation.successCount,
+    effectivePopupState.drainMod,
+    drainComputation.successCount,
+    lookupAttr("sr6_magic_magie")
+  );
+  const netHits = outcome.netHits;
+  const services = outcome.services;
+  const modifiedDrain = outcome.drain;
+  const drainDamage = outcome.drainDamage;
+  const drainDamageType = outcome.drainDamageType;
   const objectResistancePool = parseNumber((effectivePopupState.selectedValues || {}).object_resistance);
   const objectResistanceComputation = isSummoningPossessionCheckEnabled(effectivePopupState)
     ? buildFixedPoolComputation(objectResistancePool)

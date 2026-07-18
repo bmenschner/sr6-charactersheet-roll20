@@ -47,6 +47,21 @@ Statusmarkierungen:
 - [ ] Helm, Schild oder ausdrücklich kumulative Zusatzpanzerung: Verteidigungswert erhöht sich und Info nennt jede Quelle.
 - [ ] Debug `Ja`: Kampfgruppen sind vollständig, ohne doppelte Spezialisierungs- oder Angriffswertkomponenten.
 
+## Epic 4: Magie
+
+- [ ] Normaler Zauber: Pool = Hexerei + Magie; keine Kampfzeilen im Haupttemplate.
+- [ ] Entzug: Basis, Fläche Vergrößern, Hochdrehen und Modifikator werden genau einmal addiert.
+- [ ] Entzugswiderstand: Pool = Willenskraft + gewähltes Traditionsattribut.
+- [ ] Direkter Kampfzauber: Widerstand `Willenskraft + Intuition`; Schaden zeigt Erfolge/Nettoerfolge plus Hochdrehen.
+- [ ] Indirekter Kampfzauber bei Magie `5`: Grundschaden `3` plus Erfolge/Nettoerfolge plus Hochdrehen.
+- [ ] Kampfzauber-Angriffswert: Magie + Traditionsattribut + Modifikator.
+- [ ] Beschwören Kraftstufe `4`: Geist würfelt `8` Würfel; Dienste entsprechen positiven Nettoerfolgen.
+- [ ] Beschwörungsentzug: Erfolge des Geistes, Entzugswiderstand und verbleibender Schaden stimmen.
+- [ ] Astralkampf waffenlos: Pool = Astral + Willenskraft.
+- [ ] Waffenfokus: Pool = Nahkampf + Willenskraft.
+- [ ] Astrale Verteidigung: Logik + Intuition; astraler Schadenswiderstand: Willenskraft ohne Verletzungsmalus.
+- [ ] Zaubernotiz erscheint nur im Notiz-Infofenster.
+
 ## Noch folgende Epics
 
-Die Testfälle für Magie, Matrix, Rigging, Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.
+Die Testfälle für Matrix, Rigging, Ausrüstung/Biographie, Rolltemplate und UI werden mit dem jeweiligen Epic ergänzt.

@@ -20,7 +20,7 @@
 <!-- @include ./domains/attributes/rolls.js -->
 <!-- @include ./domains/skills/rolls.js -->
 <!-- @include ./rolls/definitions/equipment-rolls.js -->
-<!-- @include ./rolls/definitions/magic.js -->
+<!-- @include ./domains/magic/rolls.js -->
 <!-- @include ./rolls/definitions/matrix.js -->
 <!-- @include ./rolls/definitions/rigging-rolls.js -->
 <!-- @include ./domains/combat/rolls.js -->
@@ -43,7 +43,7 @@
 <!-- @include ./domains/skills/calculation.js -->
 <!-- @include ./compute/header-monitor.js -->
 <!-- @include ./domains/combat/calculation.js -->
-<!-- @include ./compute/magic.js -->
+<!-- @include ./domains/magic/calculation.js -->
 <!-- @include ./compute/matrix.js -->
 <!-- @include ./compute/rigging.js -->
 // END BLOCK: Worker Includes (compute)
